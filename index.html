@@ -116,7 +116,7 @@ nav .btn{min-height:42px;padding:0 18px}
  <div>
   <p class="kick">Short-form video editor · Delhi · Taking new projects</p>
   <h1 class="kt" data-kt>Raw footage in.<br>Reels that <em>stop</em><br>the scroll.</h1>
-  <p class="lede rv">I cut podcasts and talking-head videos into Instagram Reels and YouTube Shorts with a hook in the first two seconds, tight pacing, captions and clean sound.</p>
+  <p class="lede rv">I cut podcasts and talking-head videos into Instagram Reels and YouTube Shorts with a hook in the first two seconds, tight pacing, captions, motion graphics and clean sound.</p>
   <div class="ctas rv"><a class="btn solid" href="#work">See before &amp; after</a><a class="btn" href="#contact">Start a project</a></div>
   <div class="facts rv"><div><b>11 reels</b>from one 62-min podcast</div><div><b>1080×1920</b>30 fps, safe-zone captions</div><div><b>−14 LUFS</b>platform loudness</div></div>
  </div>
@@ -185,12 +185,13 @@ nav .btn{min-height:42px;padding:0 18px}
 <section id="about" class="band sand"><div class="wrap">
  <figure class="me rv"><img src="media/abhay.jpg" alt="Abhay Yadav" width="880" height="1100" loading="lazy"><figcaption>Abhay Yadav · Delhi</figcaption></figure>
  <div><p class="kick">About</p><h2 class="kt" data-kt>I edit for<br>one thing: <em>retention.</em></h2>
-  <p class="lede rv">I'm Abhay, a short-form editor in Delhi. I edit in Premiere Pro, and for podcast work I use ClipForge, a pipeline I built for clip selection, face-tracked reframing, captions and loudness. Every reel passes the same checks before you see it: captions inside the safe zones, no dead air, no black frames, mixed to −14 LUFS.</p></div>
+  <p class="lede rv">I'm Abhay, a short-form editor in Delhi. I edit in Premiere Pro, build motion graphics in After Effects and grade colour in DaVinci Resolve. For podcast work I also use ClipForge, a pipeline I built for clip selection, face-tracked reframing, captions and loudness. Every reel passes the same checks before you see it: captions inside the safe zones, no dead air, no black frames, mixed to −14 LUFS.</p></div>
  <div class="kv rv">
   <div><b>Based in</b><span>Delhi, India (IST, UTC+5:30)</span></div>
   <div><b>Focus</b><span>Instagram Reels and YouTube Shorts from long-form footage</span></div>
   <div><b>Languages</b><span>Hinglish and English captions</span></div>
-  <div><b>Tools</b><span>Premiere Pro, ClipForge, FFmpeg</span></div>
+  <div><b>Tools</b><span>Premiere Pro, After Effects, DaVinci Resolve, ClipForge, FFmpeg</span></div>
+  <div><b>Craft</b><span>Editing, motion graphics, colour grading, captions, sound</span></div>
  </div>
 </div></section>
 
@@ -200,6 +201,10 @@ nav .btn{min-height:42px;padding:0 18px}
 .svc div{padding:24px 24px 26px 0;border-bottom:1px solid var(--line)}
 .svc h3{font-size:16px;font-weight:800;text-transform:uppercase}
 .svc p{color:var(--sm);margin-top:8px;font-size:15px}
+.svc .tl{display:inline-block;margin-top:14px;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;letter-spacing:.03em;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--sand)}
+.stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.stack span{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--bur2);border:1px solid var(--line);font-family:Montserrat,sans-serif;font-weight:700;font-size:14px}
+.stack i{font-style:normal;font-weight:500;font-size:13px;color:var(--sm);font-family:Inter,sans-serif}
 @media(max-width:900px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.svc{grid-template-columns:minmax(0,1fr)}.svc div{padding-right:0}}
 </style>
@@ -207,6 +212,7 @@ nav .btn{min-height:42px;padding:0 18px}
  <p class="kick">Services</p>
  <h2 class="kt" data-kt>Send one long video.<br>Get <em>ready-to-post</em> reels.</h2>
  <div class="svc rv" id="svc"></div>
+ <div class="stack rv" aria-label="Software"><span>Premiere Pro <i>editing</i></span><span>After Effects <i>motion graphics</i></span><span>DaVinci Resolve <i>colour</i></span><span>ClipForge <i>my clipping pipeline</i></span><span>FFmpeg <i>delivery and QC</i></span></div>
 </div></section>
 
 <style>
@@ -485,8 +491,8 @@ dlg.addEventListener('close',()=>dp.pause());
 dlg.addEventListener('keydown',e=>{if(e.target.closest('video'))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 
 /* services */
-const SV=[['Podcast clipping','Long episodes cut into standalone reels that open on a hook and land on one complete idea.'],['Talking-head reels','Jump cuts, punch-ins and face-tracked 9:16 framing for coaches, founders and creators.'],['Captions','Hinglish or English, word-by-word highlights, inside platform safe zones.'],['Motion cards','Hook cards, step lists, counters and kinetic type that explain while the speaker talks.'],['Sound','Voice cleanup, music ducked under speech, effects on reveals, mixed for phone speakers.'],['Long video to Shorts','YouTube videos and streams turned into a batch of Shorts, each with a post title.']];
-$('svc').innerHTML=SV.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p></div>`).join('');
+const SV=[['Podcast and long-video clipping','Episodes, YouTube videos and streams cut into standalone reels that open on a hook and land on one idea.','Premiere Pro'],['Talking-head reels','Jump cuts, punch-ins and face-tracked 9:16 framing for coaches, founders and creators.','Premiere Pro'],['Motion graphics','Animated titles, hook cards, lower thirds, kinetic type and logo animations.','After Effects'],['Colour grading','Correction and a consistent look across every clip, so footage from any camera matches.','DaVinci Resolve'],['Captions','Hinglish or English, word-by-word highlights, inside platform safe zones.','Premiere Pro · After Effects'],['Sound design','Voice cleanup, music ducked under speech, effects on reveals, mixed for phone speakers.','Premiere Pro']];
+$('svc').innerHTML=SV.map(s=>`<div><h3>${s[0]}</h3><p>${s[1]}</p><span class="tl">${s[2]}</span></div>`).join('');
 
 /* menu */
 const mb=$('mbtn'),mm=$('mmenu');
