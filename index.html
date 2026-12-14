@@ -70,6 +70,7 @@ img,video{display:block;max-width:100%}
 
 <style>
 nav{position:sticky;top:0;z-index:20;background:rgba(11,43,38,.88);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+nav::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--lime);transform-origin:0 50%;transform:scaleX(var(--sp,0));pointer-events:none;z-index:2}
 nav.sc{border-bottom-color:var(--line)}
 nav .wrap{display:flex;align-items:center;gap:28px;padding:12px max(5vw,16px);max-width:none}
 .logo{font-family:Montserrat,sans-serif;font-weight:800;font-size:17px;letter-spacing:.02em;text-transform:uppercase;text-decoration:none;margin-right:auto;min-height:44px;display:flex;align-items:center}
@@ -100,29 +101,37 @@ nav .btn{min-height:42px;padding:0 18px}
 <div id="home">
 
 <style>
-.hero{background:radial-gradient(110% 90% at 78% 0%,#235347 0%,#0B2B26 52%,#051F20 100%)}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(32px,6vw,88px);align-items:center}
+.hero{position:relative;background:radial-gradient(110% 90% at 78% 0%,#235347 0%,#0B2B26 52%,#051F20 100%);overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(218,241,222,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(218,241,222,.035) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 80% 70% at 65% 35%,#000 0%,transparent 75%);mask-image:radial-gradient(ellipse 80% 70% at 65% 35%,#000 0%,transparent 75%);pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(32px,6vw,88px);align-items:center}
+.hero .kick{display:inline-flex;align-items:center;gap:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(204,255,0,.6);animation:pulse 2.2s ease-out infinite;flex:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(204,255,0,.65)}70%{box-shadow:0 0 0 9px rgba(204,255,0,0)}100%{box-shadow:0 0 0 0 rgba(204,255,0,0)}}
 .hero h1{font-size:clamp(36px,5vw,80px)}
 .hero .lede{font-size:clamp(17px,1.4vw,19px)}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.facts{display:flex;flex-wrap:wrap;gap:12px 32px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line);font-size:14px;color:var(--sm)}
-.facts b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:24px;color:var(--sand);line-height:1.2}
-.reel{position:relative;justify-self:center;width:min(100%,340px);aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:var(--deep);box-shadow:0 50px 100px -40px rgba(0,0,0,.8);border:1px solid var(--line)}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:38px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--sm)}
+.facts>div{padding:14px 16px;border-radius:16px;background:rgba(218,241,222,.04);border:1px solid rgba(142,182,155,.16)}
+.facts b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:22px;color:var(--sand);line-height:1.15;margin-bottom:4px}
+.reel{position:relative;justify-self:center;width:min(100%,340px);aspect-ratio:9/16;border-radius:28px;overflow:hidden;background:var(--deep);box-shadow:0 48px 100px -36px rgba(0,0,0,.85),0 0 0 1px rgba(204,255,0,.18),0 0 64px -28px rgba(204,255,0,.22);border:1px solid var(--line)}
 .reel video{width:100%;height:100%;object-fit:cover}
 .reel .tag{position:absolute;left:14px;top:14px;font-family:Montserrat,sans-serif;font-weight:800;font-size:11px;letter-spacing:.06em;padding:6px 10px;border-radius:999px;background:var(--sand);color:var(--bur)}
-.reel button{position:absolute;right:14px;bottom:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(218,241,222,.35);background:rgba(5,31,32,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--sand);font-size:13px;font-weight:600;cursor:pointer}
+.reel button{position:absolute;right:14px;bottom:14px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid rgba(218,241,222,.35);background:rgba(5,31,32,.68);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--sand);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:border-color .2s,background .2s}
+.reel button:hover{border-color:var(--lime);background:rgba(5,31,32,.85)}
+.reel button svg{width:16px;height:16px;flex:none}
 .cap-note{text-align:center;color:var(--sm);font-size:13px;margin-top:12px}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header id="top" class="band hero"><div class="wrap">
  <div>
-  <p class="kick">Short-form video editor · Delhi · Taking new projects</p>
+  <p class="kick"><span class="dot" aria-hidden="true"></span>Short-form video editor · Delhi · Taking new projects</p>
   <h1 class="kt" data-kt>Raw footage in.<br>Reels that <em>stop</em><br>the scroll.</h1>
   <p class="lede rv">I cut podcasts and talking-head videos into Instagram Reels and YouTube Shorts with a hook in the first two seconds, tight pacing, captions, motion graphics and clean sound.</p>
   <div class="ctas rv"><a class="btn solid" href="#work">See before &amp; after</a><a class="btn" href="#contact">Start a project</a></div>
   <div class="facts rv"><div><b>11 reels</b>from one 62-min podcast</div><div><b>1080×1920</b>30 fps, safe-zone captions</div><div><b>−14 LUFS</b>platform loudness</div></div>
  </div>
- <div class="rv"><div class="reel"><span class="tag">SHOWREEL</span><video id="srVid" src="media/showreel.mp4" poster="media/showreel.jpg" muted loop playsinline preload="metadata" aria-label="Showreel: the opening two seconds of all eleven reels"></video><button type="button" id="srSnd" aria-pressed="false">Sound off</button></div><p class="cap-note">The first 2 seconds of all 11 reels</p></div>
+ <div class="rv"><div class="reel"><span class="tag">SHOWREEL</span><video id="srVid" src="media/showreel.mp4" poster="media/showreel.jpg" muted loop playsinline preload="metadata" aria-label="Showreel: the opening two seconds of all eleven reels"></video><button type="button" id="srSnd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg><span>Sound off</span></button></div><p class="cap-note">The first 2 seconds of all 11 reels</p></div>
 </div></header>
 
 <style>
@@ -138,22 +147,27 @@ nav .btn{min-height:42px;padding:0 18px}
 .filters button[aria-pressed=true]{background:var(--sand);color:var(--bur);border-color:var(--sand)}
 .filters button span{opacity:.82;margin-left:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:clamp(16px,2vw,24px);margin-top:28px}
-.card{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--bur2);border:1px solid var(--line);transition:transform .45s var(--ease),border-color .3s,opacity .8s var(--ease)}
+.card{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--bur2);border:1px solid var(--line);transition:transform .45s var(--ease),border-color .3s,box-shadow .35s var(--ease),opacity .8s var(--ease)}
 .card[hidden]{display:none}
-.card:hover{transform:translateY(-4px);border-color:rgba(218,241,222,.45)}
+.card:hover{transform:translateY(-5px);border-color:rgba(204,255,0,.45);box-shadow:0 24px 48px -28px rgba(204,255,0,.2)}
 .card .open{all:unset;display:flex;flex-direction:column;cursor:pointer;background:#000}
 .card .open:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
 .card .rw{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--deep);border-bottom:1px solid var(--line)}
 .card .rw img{width:64px;height:36px;flex:none;border-radius:6px;object-fit:cover;border:1px solid rgba(218,241,222,.35)}
 .card .rw .rwt{display:grid;gap:2px;font-size:11px;color:var(--sm);line-height:1.15}
 .card .rw .chip,.card .lab{font-family:Montserrat,sans-serif;font-weight:800;font-size:10px;letter-spacing:.06em;padding:3px 7px;border-radius:999px;width:fit-content}
-.card .play{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;background:rgba(218,241,222,.1);display:grid;place-items:center;border:1px solid rgba(218,241,222,.35);transition:background .2s,border-color .2s}
-.card:hover .play{background:var(--sand);color:var(--bur);border-color:var(--sand)}
+.card .play{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;background:rgba(218,241,222,.1);display:grid;place-items:center;border:1px solid rgba(218,241,222,.35);transition:background .2s,border-color .2s,transform .25s var(--pop)}
+.card:hover .play{background:var(--lime);color:#1a1a00;border-color:var(--lime);transform:scale(1.08)}
 .card .play svg{width:14px;height:14px;margin-left:2px}
 .card .afwrap{position:relative;aspect-ratio:4/5;overflow:hidden;background:#000}
 .card .af{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform .8s var(--ease)}
+.card .pvvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;opacity:0;transition:opacity .3s var(--ease);pointer-events:none}
+.card .pvvid.on{opacity:1}
 .card:hover .af{transform:scale(1.04)}
-.card .lab{position:absolute;right:10px;bottom:10px}
+.card .lab{position:absolute;right:10px;bottom:10px;z-index:2}
+.card .row button,.card .row a{min-height:40px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:600;border:1px solid var(--line);background:transparent;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:border-color .2s,background .2s,color .2s,transform .2s}
+.card .row a:hover{border-color:var(--lime);color:var(--lime)}
+.card .row button:hover{background:var(--lime);border-color:var(--lime);color:#1a1a00}
 .card .meta{padding:16px 18px 18px;display:grid;gap:6px;flex:1}
 .card .no{font-family:Montserrat,sans-serif;font-weight:800;font-size:12px;letter-spacing:.06em;color:var(--sm)}
 .card h3{font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:1.15}
@@ -201,22 +215,33 @@ nav .btn{min-height:42px;padding:0 18px}
 
 <style>
 #services h2{font-size:clamp(32px,4.4vw,58px)}
-.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:40px;border-top:1px solid var(--line)}
-.svc div{padding:24px 24px 26px 0;border-bottom:1px solid var(--line)}
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.svc div{padding:24px;border-radius:20px;background:rgba(22,56,50,.45);border:1px solid var(--line);transition:transform .3s var(--ease),border-color .25s,background .25s}
+.svc div:hover{transform:translateY(-3px);border-color:rgba(204,255,0,.45);background:rgba(22,56,50,.85)}
 .svc h3{font-size:16px;font-weight:800;text-transform:uppercase}
 .svc p{color:var(--sm);margin-top:8px;font-size:15px}
 .svc .tl{display:inline-block;margin-top:14px;font-family:Montserrat,sans-serif;font-weight:700;font-size:12px;letter-spacing:.03em;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--sand)}
-.stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.stack{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
 .stack span{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 18px;border-radius:14px;background:var(--bur2);border:1px solid var(--line);font-family:Montserrat,sans-serif;font-weight:700;font-size:14px}
 .stack i{font-style:normal;font-weight:500;font-size:13px;color:var(--sm);font-family:Inter,sans-serif}
-@media(max-width:900px){.svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.svc{grid-template-columns:minmax(0,1fr)}.svc div{padding-right:0}}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px;padding-top:32px;border-top:1px solid var(--line)}
+.step{padding:22px;border-radius:20px;background:var(--deep);border:1px solid var(--line)}
+.step b{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:rgba(204,255,0,.14);color:var(--lime);font-family:Montserrat,sans-serif;font-weight:800;font-size:13px;margin-bottom:14px}
+.step h3{font-size:15px;font-weight:800;text-transform:uppercase}
+.step p{color:var(--sm);font-size:14px;margin-top:8px}
+@media(max-width:900px){.svc,.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.svc,.steps{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section id="services" class="band"><div class="wrap">
  <p class="kick">Services</p>
  <h2 class="kt" data-kt>Send one long video.<br>Get <em>ready-to-post</em> reels.</h2>
  <div class="svc rv" id="svc"></div>
  <div class="stack rv" aria-label="Software"><span>Premiere Pro <i>editing</i></span><span>After Effects <i>motion graphics</i></span><span>DaVinci Resolve <i>colour</i></span><span>ClipForge <i>my clipping pipeline</i></span><span>FFmpeg <i>delivery and QC</i></span></div>
+ <div class="steps rv" aria-label="How it works">
+  <div class="step"><b>01</b><h3>Send raw footage</h3><p>Share a Drive, YouTube or podcast link plus one reel style you like.</p></div>
+  <div class="step"><b>02</b><h3>Edit, motion &amp; grade</h3><p>I pull the strongest hooks, cut tight, add captions, graphics, colour and clean sound.</p></div>
+  <div class="step"><b>03</b><h3>Ready-to-post reels</h3><p>Get 1080×1920 vertical exports mixed to −14 LUFS with safe-zone captions.</p></div>
+ </div>
 </div></section>
 
 <style>
@@ -277,9 +302,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 
   <div class="fld"><label for="fMsg">About your project</label><textarea id="fMsg" placeholder="What you record, your niche, a reel you like, your deadline"></textarea></div>
   <p class="err" id="fErr" role="alert"></p>
   <div class="sendrow">
-   <button class="btn solid" type="submit" data-via="wa">Send on WhatsApp</button>
-   <button class="btn" type="submit" data-via="mail">Send by email</button>
-   <button class="btn" type="button" id="fCopy">Copy message</button>
+   <button class="btn solid" type="submit" data-via="wa"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg>Send on WhatsApp</button>
+   <button class="btn" type="submit" data-via="mail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Send by email</button>
+   <button class="btn" type="button" id="fCopy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy message</button>
   </div>
   <p class="ok" id="fOk" role="status"></p>
  </form>
@@ -296,7 +321,22 @@ body.casev #case{display:block}
 #case h1{font-size:clamp(34px,5.4vw,72px);margin-top:14px}
 #case .hook{font-size:18px;color:var(--sm);margin-top:18px;font-style:italic;max-width:60ch}
 #cPair{margin-top:clamp(32px,5vw,56px)}
-#cSecs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(28px,5vw,72px);margin-top:clamp(36px,5vw,64px)}
+.cs-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(28px,4vw,44px)}
+.kpi{padding:18px;border-radius:18px;background:var(--bur2);border:1px solid var(--line)}
+.kpi b{display:block;font-family:Montserrat,sans-serif;font-weight:800;font-size:clamp(22px,2.4vw,30px);color:var(--lime);line-height:1.1}
+.kpi span{display:block;font-size:13px;color:var(--sm);margin-top:6px}
+.mixbar{margin-top:16px;padding:18px;border-radius:18px;background:var(--deep);border:1px solid var(--line)}
+.mixbar .ml{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--sm);margin-bottom:10px}
+.mixtrack{display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px}
+.mixtrack i{display:block;height:100%}
+.mixtrack i:nth-child(1){background:var(--sand)}
+.mixtrack i:nth-child(2){background:var(--lime)}
+.mixtrack i:nth-child(3){background:#3b826d}
+.mixleg{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:10px;font-size:12px;color:var(--sm)}
+.mixleg span{display:inline-flex;align-items:center;gap:6px}
+.mixleg u{width:10px;height:10px;border-radius:3px;text-decoration:none;display:inline-block}
+#cSecs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:clamp(28px,5vw,72px);margin-top:clamp(28px,4vw,48px)}
+@media(max-width:760px){.cs-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .cs-sec{padding:22px 0;border-top:1px solid var(--line)}
 .cs-sec h2{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--sm);margin-bottom:10px}
 .cs-sec p{font-size:16px}
@@ -314,6 +354,7 @@ body.casev #case{display:block}
  <h1 class="kt" id="cTitle"></h1>
  <p class="hook" id="cHook"></p>
  <div id="cPair"></div>
+ <div id="cStats"></div>
  <div id="cSecs"></div>
  <div class="cs-next"><a class="btn" id="cPrev" href="#case-00">Previous reel</a><a class="btn solid" href="#contact">Get reels like this</a><a class="btn" id="cNext" href="#case-02">Next reel</a></div>
 </div></article>
@@ -343,7 +384,8 @@ body.casev #case{display:block}
 .seg button[aria-pressed=true]{background:rgba(218,241,222,.14)}
 .prog{display:grid;grid-template-columns:minmax(0,3.16fr) minmax(0,1fr);gap:clamp(12px,2vw,20px);margin-top:12px;font-size:12px;color:var(--sm);font-variant-numeric:tabular-nums}
 .prog div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
-.prog s{display:block;height:2px;background:var(--line);text-decoration:none;border-radius:1px;overflow:hidden}
+.prog s{display:block;height:6px;background:var(--line);text-decoration:none;border-radius:999px;overflow:hidden;cursor:pointer;transition:height .15s}
+.prog s:hover{height:8px}
 .prog s i{display:block;height:100%;width:0;background:var(--sand)}
 .prog div:last-child s i{background:var(--lime)}
 @media(max-width:700px){.pair,.prog{grid-template-columns:minmax(0,1fr)}.pv.fin{width:min(78%,320px);justify-self:center}.pbar .sp{display:none}}
@@ -360,7 +402,7 @@ dialog[open]{animation:din .35s var(--ease)}
 .db{padding:clamp(18px,3vw,28px) clamp(18px,3vw,32px)}
 #dPair{max-width:min(100%,calc(50vh*2.34));margin-inline:auto}
 @media(max-width:700px){#dPair{max-width:none}}
-.df{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:0 clamp(18px,3vw,32px) clamp(18px,3vw,28px)}
+.df{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px clamp(18px,3vw,32px);background:rgba(5,31,32,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
 </style>
 <dialog id="dlg" aria-labelledby="dTitle">
  <div class="dh"><div><p id="dNo"></p><h2 id="dTitle"></h2></div><button class="x" type="button" id="dClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -451,6 +493,8 @@ function makePair(host){
  host.querySelectorAll('[data-a]').forEach(b=>b.addEventListener('click',()=>{st.audio=b.dataset.a;applyAudio()}));
  [[vr,0],[vf,1]].forEach(([v,i])=>{const t=()=>{bars[i].style.width=(v.currentTime/(v.duration||1)*100)+'%';tims[i].textContent=(i?'After ':'Before ')+fmt(v.currentTime)+' / '+fmt(v.duration)};
   v.addEventListener('timeupdate',t);v.addEventListener('loadedmetadata',t);
+  bars[i].parentNode.setAttribute('role','slider');bars[i].parentNode.setAttribute('aria-label',i?'Seek final reel':'Seek raw footage');
+  bars[i].parentNode.addEventListener('click',e=>{if(!v.duration)return;const r=e.currentTarget.getBoundingClientRect();v.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*v.duration;t()});
   v.addEventListener('error',()=>{const b=v.parentNode;if(v.getAttribute('src')&&!b.querySelector('.vmsg'))b.insertAdjacentHTML('beforeend','<p class="vmsg">This video could not load. Try refreshing the page.</p>')})});
  st.load=p=>{st.pause();host.querySelectorAll('.vmsg').forEach(m=>m.remove());
   vr.poster=`media/before_${p.k}.jpg`;vf.poster=`media/after_${p.k}.jpg`;vr.preload=vf.preload='metadata';
@@ -465,9 +509,10 @@ function makePair(host){
 
 /* showreel */
 const sv=$('srVid'),ss=$('srSnd');
-function muteReel(){if(!sv.muted){sv.muted=true;ss.textContent='Sound off';ss.setAttribute('aria-pressed','false')}}
+const SICO={off:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg><span>Sound off</span>',on:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Sound on</span>'};
+function muteReel(){if(!sv.muted){sv.muted=true;ss.innerHTML=SICO.off;ss.setAttribute('aria-pressed','false')}}
 new IntersectionObserver(es=>es.forEach(e=>{if(reduce&&sv.muted)return;e.isIntersecting&&!document.body.classList.contains('casev')?sv.play().catch(()=>{}):sv.pause()}),{threshold:.3}).observe(sv);
-ss.addEventListener('click',()=>{sv.muted=!sv.muted;ss.textContent=sv.muted?'Sound off':'Sound on';ss.setAttribute('aria-pressed',String(!sv.muted));if(!sv.muted){pairs.forEach(p=>p.playing&&p.pause());sv.play().catch(()=>{})}});
+ss.addEventListener('click',()=>{sv.muted=!sv.muted;ss.innerHTML=sv.muted?SICO.off:SICO.on;ss.setAttribute('aria-pressed',String(!sv.muted));if(!sv.muted){pairs.forEach(p=>p.playing&&p.pause());sv.play().catch(()=>{})}});
 
 /* work grid, sorted by topic */
 const counts={all:S.length};S.forEach(p=>counts[p.cat]=(counts[p.cat]||0)+1);
@@ -488,6 +533,11 @@ function openPair(k){const p=P.find(x=>x.k===k);dk=k;dp.load(p);
  if(!dlg.open){sv.pause();dlg.showModal()}}
 const step=d=>{const i=S.findIndex(p=>p.k===dk);openPair(S[(i+d+S.length)%S.length].k)};
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openPair(b.dataset.open)});
+if(matchMedia('(hover: hover) and (pointer: fine)').matches&&!reduce){
+ $('grid').querySelectorAll('.card').forEach(c=>{let v=null,t=null;const stop=()=>{clearTimeout(t);if(v){v.pause();v.remove();v=null}};
+  c.addEventListener('pointerenter',()=>{t=setTimeout(()=>{if(dlg.open||document.body.classList.contains('casev'))return;v=document.createElement('video');v.className='pvvid';v.src='media/after_'+c.dataset.k+'.mp4';v.muted=true;v.loop=true;v.playsInline=true;v.preload='auto';v.addEventListener('canplay',()=>{if(v)v.classList.add('on')},{once:true});c.querySelector('.afwrap').appendChild(v);v.play().catch(stop)},160)});
+  c.addEventListener('pointerleave',stop);c.addEventListener('click',stop)});
+}
 $('dClose').addEventListener('click',()=>dlg.close());
 $('dPrev').addEventListener('click',()=>step(-1));$('dNext').addEventListener('click',()=>step(1));
 $('dCase').addEventListener('click',()=>dlg.close());
@@ -538,13 +588,19 @@ function caseHTML(p){
   sec('Tools',`<div class="tools">${TOOLS.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`)
  ].join('');
 }
+function caseStatsHTML(p){
+ const isRef=p.k==='00',sh=Math.round((1-p.fin/p.sel)*100);
+ const kpis=isRef?[['24 s','vertical reference-style reel'],['9:16','split stage + full-width face'],['1080×1920','delivery resolution'],['−14 LUFS','target loudness']]:[['−'+sh+'%','shorter than raw moment'],[p.gap+' s','max static frame'],[p.peak+' dBTP','true peak loudness'],['−14 LUFS','target loudness']];
+ const mb=p.mix?`<div class="mixbar"><div class="ml"><b>Three-layout time split</b><span>Visual change every 1.5–2.5 s</span></div><div class="mixtrack" role="img" aria-label="Layout time split: ${p.mix[0]} percent, ${p.mix[1]} percent, ${p.mix[2]} percent">${p.mix.map(v=>`<i style="flex:${v}"></i>`).join('')}</div><div class="mixleg"><span><u style="background:var(--sand)"></u>Layout 1 · ${p.mix[0]}%</span><span><u style="background:var(--lime)"></u>Layout 2 · ${p.mix[1]}%</span><span><u style="background:#3b826d"></u>Layout 3 · ${p.mix[2]}%</span></div></div>`:'';
+ return `<div class="cs-kpis">${kpis.map(([v,l])=>`<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('')}</div>${mb}`;
+}
 function route(){
  const m=location.hash.match(/^#case-(\d\d)$/);
  if(m){const p=P.find(x=>x.k===m[1]);if(!p){location.hash='#work';return}
   if(dlg.open)dlg.close();document.body.classList.add('casev');sv.pause();
   $('cKick').textContent='Case study · '+num(p)+' · '+CAT[p.cat];
   const t=$('cTitle');t.classList.remove('on');t.textContent=p.t;kinetic(t);requestAnimationFrame(()=>t.classList.add('on'));
-  $('cHook').textContent=p.hook;$('cSecs').innerHTML=caseHTML(p);cp.load(p);
+  $('cHook').textContent=p.hook;$('cStats').innerHTML=caseStatsHTML(p);$('cSecs').innerHTML=caseHTML(p);cp.load(p);
   const i=S.indexOf(p);$('cPrev').href='#case-'+S[(i-1+S.length)%S.length].k;$('cNext').href='#case-'+S[(i+1)%S.length].k;
   document.title=p.t+' · Case study · Abhay Yadav';scrollTo(0,0);
  }else if(document.body.classList.contains('casev')){
@@ -555,8 +611,9 @@ function route(){
 }
 addEventListener('hashchange',route);route();
 
-/* nav + reveal */
-addEventListener('scroll',()=>$('nav').classList.toggle('sc',scrollY>8),{passive:true});
+/* nav + scroll progress + reveal */
+const onScroll=()=>{const n=$('nav');n.classList.toggle('sc',scrollY>8);const h=document.documentElement.scrollHeight-innerHeight;n.style.setProperty('--sp',h>0?String(Math.min(1,scrollY/h)):'0')};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
 const revealIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealIO.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
 document.querySelectorAll('.rv').forEach(el=>{el.getBoundingClientRect().top<innerHeight?el.classList.add('in'):revealIO.observe(el)});
 }
