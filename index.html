@@ -135,9 +135,9 @@ nav .btn{min-height:42px;padding:0 18px}
   <h1 class="kt" data-kt>Raw footage in.<br>Reels that <em>stop</em><br>the scroll.</h1>
   <p class="lede rv">I cut podcasts and talking-head videos into Instagram Reels and YouTube Shorts with a hook in the first two seconds, tight pacing, captions, motion graphics and clean sound.</p>
   <div class="ctas rv"><a class="btn solid" href="#work">See before &amp; after</a><a class="btn" href="#contact">Start a project</a></div>
-  <div class="facts rv"><div><b>11 reels</b>from one 62-min podcast</div><div><b>1080×1920</b>30 fps, safe-zone captions</div><div><b>−14 LUFS</b>platform loudness</div></div>
+  <div class="facts rv"><div><b>3 reels</b>best hand-picked edits</div><div><b>1080×1920</b>30 fps, safe-zone captions</div><div><b>−14 LUFS</b>platform loudness</div></div>
  </div>
- <div class="rv"><div class="reel" id="srBox"><span class="tag">SHOWREEL</span><video id="srVid" src="media/showreel.mp4" poster="media/showreel.jpg" muted loop playsinline preload="metadata" aria-label="Showreel: the opening two seconds of all eleven reels"></video><span class="srpause" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></span></span><button type="button" id="srSnd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg><span>Sound off</span></button></div><p class="cap-note">The first 2 seconds of all 11 reels · Click video to pause</p></div>
+ <div class="rv"><div class="reel" id="srBox"><span class="tag">SHOWREEL</span><video id="srVid" src="media/showreel.mp4" poster="media/showreel.jpg" muted loop playsinline preload="metadata" aria-label="Showreel: opening hooks from the 3 featured reels"></video><span class="srpause" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></span></span><button type="button" id="srSnd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg><span>Sound off</span></button></div><p class="cap-note">Opening hooks from the 3 featured reels · Click video to pause</p></div>
 </div></header>
 
 <style>
@@ -152,7 +152,9 @@ nav .btn{min-height:42px;padding:0 18px}
 .filters button:hover{border-color:var(--sand)}
 .filters button[aria-pressed=true]{background:var(--sand);color:var(--bur);border-color:var(--sand)}
 .filters button span{opacity:.82;margin-left:6px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:clamp(16px,2vw,24px);margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,28px);margin-top:32px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--bur2);border:1px solid var(--line);transition:transform .45s var(--ease),border-color .3s,box-shadow .35s var(--ease),opacity .8s var(--ease)}
 .card[hidden]{display:none}
 .card:hover{transform:translateY(-5px);border-color:rgba(15,150,156,.45);box-shadow:0 24px 48px -28px rgba(15,150,156,.2)}
@@ -182,9 +184,8 @@ nav .btn{min-height:42px;padding:0 18px}
 <section id="work" class="band"><div class="wrap">
  <p class="kick">Selected work</p>
  <h2 class="kt" data-kt>Every reel,<br><em>before</em> and after</h2>
- <p class="lede rv">Eleven reels from "Is Video Editing Still Worth It in 2026?", a 62-minute Hinglish episode of the Tabish Khan Podcast with guest Dishant. Open any reel to watch the untouched raw footage and the finished edit side by side.</p>
+ <p class="lede rv">Three hand-picked reels from "Is Video Editing Still Worth It in 2026?", a 62-minute Hinglish episode of the Tabish Khan Podcast with guest Dishant — showcasing three distinct styles. Open any reel to watch the untouched raw footage and the finished edit side by side.</p>
  <div class="how rv"><span class="chip b">BEFORE</span> raw landscape footage, no edits <span aria-hidden="true">→</span> <span class="chip a">AFTER</span> the vertical reel I delivered</div>
- <div class="filters rv" id="filters" role="group" aria-label="Filter reels by topic"></div>
  <div class="grid" id="grid"></div>
 </div></section>
 
@@ -444,36 +445,19 @@ const ICON={
  re:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>'
 };
 const CAT={craft:'Editing craft',clients:'Clients and career',ai:'AI and the future'};
-// Real project data: lengths, timestamps, openings and the time split come from the project's own selection and QC reports.
+// Best 3 curated complete reels across 3 distinct editing styles and topics.
 const P=[
+ {k:'01',cat:'craft',t:'The first 3 seconds',hook:'"Pehle 3 second mein message nahi dena… audience ko rokna hai."',sel:29,fin:23,rawLen:35,src:'35:35–36:05',open:'2.1 s teaser, then hook card',mix:[59,35,7],gap:2.29,peak:-2.1,
+  topic:'Hook psychology: what the first three seconds of a reel are for.',why:'a short, universal rule every creator relates to, ending on a clear payoff line.'},
  {k:'00',cat:'clients',t:'The client is not always right',hook:'"The client is always right?" Not always.',sel:24,fin:24,rawLen:24,src:'~42:45',open:'Rebuilt in the style of one reference reel',
   obj:'Recreate the look of a reference reel the client shared, on our own footage, without copying its content.',
   strat:'A light editorial stage on top carries the argument; the speaker sits full-width below so the face stays visible the whole time.',
   dec:['Opens on a client chat bubble, "Bhai, isko change kar do", a situation every editor knows','A brief card with Goal, Style and Audience left as "???" shows what the client never said','The myth "The client is always right" is struck through and answered with a handwritten "(not always)"','A timeline card and a growth chart illustrate "apna point rakho" and "niche ke hisaab se edit"'],
   tech:['Reference-style motion cards','Sentence-case captions, white on video','Strike-through and handwritten annotation','Bar-chart build']},
- {k:'01',cat:'craft',t:'The first 3 seconds',hook:'"Pehle 3 second mein message nahi dena… audience ko rokna hai."',sel:29,fin:23,rawLen:35,src:'35:35–36:05',open:'2.1 s teaser, then hook card',mix:[59,35,7],gap:2.29,peak:-2.1,
-  topic:'Hook psychology: what the first three seconds of a reel are for.',why:'a short, universal rule every creator relates to, ending on a clear payoff line.'},
- {k:'02',cat:'clients',t:"Clients don't care about hard work",hook:'"Clients don\'t care ki tum kitna hard work karte ho."',sel:41,fin:29,rawLen:47,src:'32:30–33:11',open:'Starts on the hook line, with hook card',mix:[65,30,5],gap:2.38,peak:-2.1,
-  topic:'Clients pay for results, not for hours.',why:'a strong opinion as the opener, and the "2 hours vs 8 hours" line makes it shareable.'},
  {k:'03',cat:'ai',t:'AI will replace average editors',hook:'"AI average editors ko toh replace kar sakta hai."',sel:62,fin:54,rawLen:69,src:'6:42–7:44',open:'1.7 s teaser, then hook card',mix:[65,31,3],gap:2.2,peak:-1.7,dark:1,
-  topic:'Will AI replace video editors?',why:'the question editors ask most right now, with a contrarian take and a reassuring payoff.'},
- {k:'04',cat:'craft',t:'Too many effects',hook:'"Kaunsa editing rule ab kaam ka nahi raha?"',sel:55,fin:36,rawLen:61,src:'41:51–42:46',open:'2.0 s teaser, then hook card',mix:[51,44,6],gap:2.52,peak:-2.0,host:1,
-  topic:'Over-editing: piling on effects and transitions as a sign of insecurity.',why:'it calls out a habit most editors have, with a quotable "insecure editor" line.'},
- {k:'05',cat:'craft',t:'Judge an editor in 10 seconds',hook:'"Sirf 10 second mein editor ko judge karna ho toh kya dekhenge?"',sel:82,fin:56,rawLen:88,webLen:20,src:'39:08–40:30',open:'1.9 s teaser, then hook card',mix:[34,64,2],gap:2.2,peak:-1.8,host:1,
-  topic:'What an experienced editor looks for in the first seconds of a reel.',why:'a practical checklist viewers can apply to their own work.'},
- {k:'06',cat:'clients',t:'Foreign clients',hook:'"Indian editors foreign clients ke saath ye galti karte hain…"',sel:68,fin:59,rawLen:74,src:'57:25–58:33',open:'3.0 s teaser, then hook card',mix:[30,66,3],gap:2.2,peak:-1.6,dark:1,
-  topic:'Communicating with international clients.',why:'it speaks directly to editors trying to land foreign clients.'},
- {k:'07',cat:'clients',t:'Deadlines beat creativity',hook:'"Deadlines creativity se zyada matter karti hain."',sel:38,fin:25,rawLen:44,src:'33:12–33:50',open:'Starts on the hook line, with hook card',mix:[43,50,7],gap:2.2,peak:-2.0,
-  topic:'Why delivering on time wins more work than one brilliant edit.',why:'a short, clear opinion that freelancers argue about.'},
- {k:'08',cat:'craft',t:'The mute test',hook:'"Ye cut message clarify kar raha hai ya video ko kheench raha hai?"',sel:64,fin:51,rawLen:70,webLen:20,src:'15:09–16:13',open:'2.1 s teaser, then hook card',mix:[43,53,4],gap:2.22,peak:-1.9,
-  topic:'A simple test for whether each cut earns its place.',why:'it gives viewers a tool they can use on their next edit.'},
- {k:'09',cat:'clients',t:'Not getting clients?',hook:'"Clients nahi aa rahe? Skill kaafi nahi hai."',sel:55,fin:42,rawLen:61,src:'29:53–30:48',open:'Starts on the hook line, with hook card',mix:[63,36,2],gap:2.2,peak:-2.1,dark:1,
-  topic:'Why skill alone does not bring clients: visibility and positioning.',why:'it hits the biggest frustration of new editors.'},
- {k:'10',cat:'craft',t:'The background music rule',hook:'"Background music kabhi dialogue se zyada nahi hona chahiye."',sel:48,fin:37,rawLen:54,webLen:10,src:'38:20–39:08',open:'1.9 s teaser, then hook card',mix:[41,56,3],gap:2.45,peak:-1.5,
-  topic:'Mixing music under speech.',why:'a concrete rule with an easy before-and-after for listeners.'}
+  topic:'Will AI replace video editors?',why:'the question editors ask most right now, with a contrarian take and a reassuring payoff.'}
 ];
-// sorted for browsing: grouped by topic, reference reel first in its group
-const ORDER=['01','05','04','08','10','00','02','07','09','06','03'];
+const ORDER=['01','00','03'];
 const S=ORDER.map(k=>P.find(p=>p.k===k));
 const POD='"Is Video Editing Still Worth It in 2026?", Tabish Khan Podcast, guest Dishant';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -540,17 +524,12 @@ new IntersectionObserver(es=>es.forEach(e=>{if((reduce&&sv.muted)||srUserPaused)
 sv.addEventListener('click',()=>{if(sv.paused){srUserPaused=false;srBox.classList.remove('paused');sv.play().catch(()=>{})}else{srUserPaused=true;sv.pause();srBox.classList.add('paused')}});
 ss.addEventListener('click',()=>{sv.muted=!sv.muted;ss.innerHTML=sv.muted?SICO.off:SICO.on;ss.setAttribute('aria-pressed',String(!sv.muted));if(!sv.muted){srUserPaused=false;srBox.classList.remove('paused');pairs.forEach(p=>p.playing&&p.pause());sv.play().catch(()=>{})}});
 
-/* work grid, sorted by topic */
-const counts={all:S.length};S.forEach(p=>counts[p.cat]=(counts[p.cat]||0)+1);
-$('filters').innerHTML=[['all','All reels'],...Object.entries(CAT)].map(([k,n],i)=>`<button type="button" data-f="${k}" aria-pressed="${i===0}">${n}<span>${counts[k]}</span></button>`).join('');
+/* work grid: 3 curated reels */
 $('grid').innerHTML=S.map((p,i)=>`<article class="card rv" data-cat="${p.cat}" data-k="${p.k}">
  <button class="open" type="button" data-open="${p.k}" aria-label="Watch before and after: ${esc(p.t)}"><span class="rw"><img src="media/before_${p.k}.jpg" alt="Raw landscape footage: ${esc(p.t)}" loading="lazy" width="640" height="360"><span class="rwt"><span class="chip b">BEFORE</span><span>Raw · ${p.rawLen||p.sel} s</span></span><span class="play">${ICON.play}</span></span><span class="afwrap"><img class="af" src="media/after_${p.k}.jpg" alt="Finished vertical reel preview: ${esc(p.t)}" loading="lazy" width="540" height="960"><span class="lab chip a">AFTER</span></span></button>
- <div class="meta"><span class="no">${String(i+1).padStart(2,'0')} · ${esc(CAT[p.cat])}</span><h3>${esc(p.t)}</h3><span class="ln">${p.k==='00'?'Reference-style reel · <b>'+p.fin+' s</b> (raw '+p.rawLen+' s)':(p.webLen?'Raw '+p.sel+' s → <b>'+p.webLen+' s preview</b>':'Raw moment '+p.sel+' s → <b>reel '+p.fin+' s</b>')}</span>
+ <div class="meta"><span class="no">${String(i+1).padStart(2,'0')} · ${esc(CAT[p.cat])}</span><h3>${esc(p.t)}</h3><span class="ln">${p.k==='00'?'Reference-style reel · <b>'+p.fin+' s</b> (raw '+p.rawLen+' s)':'Raw moment '+p.sel+' s → <b>reel '+p.fin+' s</b>'}</span>
  <div class="row"><button type="button" data-open="${p.k}">Before / after</button><a href="#case-${p.k}">Case study</a></div></div>
 </article>`).join('');
-$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;
- $('filters').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
- $('grid').querySelectorAll('.card').forEach(c=>{const show=b.dataset.f==='all'||c.dataset.cat===b.dataset.f;c.hidden=!show;c.classList.remove('fin');if(show){c.classList.add('in');void c.offsetWidth;c.classList.add('fin')}})});
 
 /* dialog viewer */
 const dlg=$('dlg'),dp=makePair($('dPair'));let dk=null;
