@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Abhay Yadav · Short-form video editor</title>
-<meta name="claude:search" content="A minimal portfolio site for a short-form video editor in deep forest green and soft mint. Visitors watch a hooks showreel, filter reels by topic, open any reel to see the raw footage and the finished edit side by side, read case studies and send an inquiry. Headings animate word by word like kinetic captions with lime emphasis words.">
 <meta name="description" content="Abhay Yadav edits Instagram Reels and YouTube Shorts from long podcasts and talking-head footage. See the raw footage next to every finished reel.">
 <meta name="theme-color" content="#0B2B26">
 <link rel="canonical" href="https://abhay040611.github.io/portfolio/">
@@ -21,7 +20,6 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Abhay Yadav","jobTitle":"Short-form video editor","email":"mailto:abhay041106@gmail.com","telephone":"+91-7982744037","address":{"@type":"PostalAddress","addressLocality":"Delhi","addressCountry":"IN"},"sameAs":["https://instagram.com/abhaaaayyy_"],"url":"https://abhay040611.github.io/portfolio/"}</script>
 <style>
 :root{color-scheme:dark;--bur:#0B2B26;--bur2:#163832;--deep:#051F20;--sand:#DAF1DE;--sm:#8EB69B;--line:rgba(142,182,155,.24);--mid:#235347;--lime:#CCFF00;--ease:cubic-bezier(.2,.7,.1,1);--pop:cubic-bezier(.34,1.56,.64,1)}
-:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 body{margin:0;background:var(--bur);color:var(--sand);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -46,21 +44,25 @@ img,video{display:block;max-width:100%}
 .sand .kick,.sand .lede{color:rgba(11,43,38,.72)}
 .sand .btn{border-color:rgba(11,43,38,.3)}
 .sand .btn.solid{background:var(--bur);border-color:var(--bur);color:var(--sand)}
+.sand form .btn{border-color:var(--line);color:var(--sand)}
+.sand form .btn:hover{border-color:var(--sand)}
+.sand form .btn.solid{background:var(--sand);border-color:var(--sand);color:var(--bur)}
+.sand form .btn.solid:hover{background:#f2fff4}
 /* kinetic captions: Montserrat ExtraBold caps, 3-4 words a line, lime emphasis popping in at 115% */
 .kt{font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1;text-shadow:0 4px 12px rgba(0,0,0,.75)}
 .sand .kt{text-shadow:none}
 .kt .w{display:inline-block}
-.kt .em{color:var(--lime);transform:scale(1.15);transform-origin:0 85%;margin-right:.16em}
-.sand .kt .em{color:var(--bur);background:var(--lime);padding:0 .12em;border-radius:.08em;transform:none;margin-right:0}
+.kt .em{color:var(--lime);font-size:1.15em;line-height:.95}
+.sand .kt .em{color:var(--bur);background:var(--lime);font-size:1em;padding:0 .12em;border-radius:.08em}
 .js .kt:not(.on) .w{opacity:0}
 .kt.on .w{animation:up .26s var(--ease) both;animation-delay:calc(var(--i)*110ms)}
 .kt.on .em{animation:pop .133s var(--pop) both;animation-delay:calc(var(--i)*110ms)}
 .sand .kt.on .em{animation:up .26s var(--ease) both;animation-delay:calc(var(--i)*110ms)}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.85)}to{opacity:1;transform:scale(1.15)}}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.82)}to{opacity:1;transform:none}}
 .rv{transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .js .rv:not(.in){opacity:0;transform:translateY(18px)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv:not(.in),.js .kt:not(.on) .w{opacity:1;transform:none}.js .kt .em{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv:not(.in),.js .kt:not(.on) .w{opacity:1;transform:none}.js .kt .em{transform:none}}
 </style>
 </head>
 <body>
@@ -134,22 +136,24 @@ nav .btn{min-height:42px;padding:0 18px}
 .filters button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;letter-spacing:.02em;transition:background .2s,color .2s,border-color .2s}
 .filters button:hover{border-color:var(--sand)}
 .filters button[aria-pressed=true]{background:var(--sand);color:var(--bur);border-color:var(--sand)}
-.filters button span{opacity:.6;margin-left:6px}
+.filters button span{opacity:.82;margin-left:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:clamp(16px,2vw,24px);margin-top:28px}
 .card{display:flex;flex-direction:column;border-radius:22px;overflow:hidden;background:var(--bur2);border:1px solid var(--line);transition:transform .45s var(--ease),border-color .3s,opacity .8s var(--ease)}
 .card[hidden]{display:none}
 .card:hover{transform:translateY(-4px);border-color:rgba(218,241,222,.45)}
-.card .open{all:unset;display:block;position:relative;cursor:pointer;aspect-ratio:4/5;overflow:hidden;background:#000}
+.card .open{all:unset;display:flex;flex-direction:column;cursor:pointer;background:#000}
 .card .open:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
-.card .af{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;transition:transform .8s var(--ease)}
+.card .rw{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--deep);border-bottom:1px solid var(--line)}
+.card .rw img{width:64px;height:36px;flex:none;border-radius:6px;object-fit:cover;border:1px solid rgba(218,241,222,.35)}
+.card .rw .rwt{display:grid;gap:2px;font-size:11px;color:var(--sm);line-height:1.15}
+.card .rw .chip,.card .lab{font-family:Montserrat,sans-serif;font-weight:800;font-size:10px;letter-spacing:.06em;padding:3px 7px;border-radius:999px;width:fit-content}
+.card .play{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;background:rgba(218,241,222,.1);display:grid;place-items:center;border:1px solid rgba(218,241,222,.35);transition:background .2s,border-color .2s}
+.card:hover .play{background:var(--sand);color:var(--bur);border-color:var(--sand)}
+.card .play svg{width:14px;height:14px;margin-left:2px}
+.card .afwrap{position:relative;aspect-ratio:4/5;overflow:hidden;background:#000}
+.card .af{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform .8s var(--ease)}
 .card:hover .af{transform:scale(1.04)}
-.card .rw{position:absolute;left:12px;top:12px;width:48%;border-radius:10px;overflow:hidden;border:2px solid var(--sand);box-shadow:0 10px 24px rgba(0,0,0,.5)}
-.card .rw img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
-.card .rw .chip,.card .lab{position:absolute;font-family:Montserrat,sans-serif;font-weight:800;font-size:10px;letter-spacing:.06em;padding:4px 8px;border-radius:999px}
-.card .rw .chip{left:6px;bottom:6px}
-.card .lab{right:12px;bottom:12px}
-.card .play{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:rgba(5,31,32,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;border:1px solid rgba(218,241,222,.35)}
-.card .play svg{width:16px;height:16px;margin-left:2px}
+.card .lab{position:absolute;right:10px;bottom:10px}
 .card .meta{padding:16px 18px 18px;display:grid;gap:6px;flex:1}
 .card .no{font-family:Montserrat,sans-serif;font-weight:800;font-size:12px;letter-spacing:.06em;color:var(--sm)}
 .card h3{font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;line-height:1.15}
@@ -233,8 +237,8 @@ form h3{font-size:20px;font-weight:800;text-transform:uppercase}
 .fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--sand);outline:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .picks{display:flex;flex-wrap:wrap;gap:8px}
-.picks label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);font-size:14px;cursor:pointer}
-.picks input{accent-color:var(--lime);width:16px;height:16px;margin:0}
+.picks label{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;cursor:pointer;transition:border-color .2s,background .2s}
+.picks input{accent-color:var(--lime);width:15px;height:15px;margin:0}
 .picks label:has(input:checked){border-color:var(--sand);background:rgba(218,241,222,.1)}
 .sendrow{display:flex;flex-wrap:wrap;gap:10px}
 .err{color:#ffb4a8;font-size:14px}.ok{color:var(--lime);font-size:14px}
@@ -264,6 +268,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 
    <div class="fld"><label for="fName">Your name</label><input id="fName" name="name" autocomplete="name" required></div>
    <div class="fld"><label for="fHandle">Channel or Instagram</label><input id="fHandle" name="handle" placeholder="@yourpage"></div>
   </div>
+  <div class="fld"><label for="fContact">Email or WhatsApp <span style="color:var(--sm);font-weight:400">(optional, for reply)</span></label><input id="fContact" name="contact" autocomplete="email" placeholder="you@example.com or +91 ..."></div>
   <div class="fld"><span class="lb" id="needsLb">What do you need?</span><div class="picks" id="fNeeds" role="group" aria-labelledby="needsLb"></div></div>
   <div class="two">
    <div class="fld"><label for="fLen">Raw footage per month</label><select id="fLen"><option>Under 1 hour</option><option>1–3 hours</option><option>3–10 hours</option><option>10+ hours</option><option>Not sure yet</option></select></div>
@@ -375,30 +380,30 @@ const ICON={
 const CAT={craft:'Editing craft',clients:'Clients and career',ai:'AI and the future'};
 // Real project data: lengths, timestamps, openings and the time split come from the project's own selection and QC reports.
 const P=[
- {k:'00',cat:'clients',t:'The client is not always right',hook:'"The client is always right?" Not always.',sel:24,fin:24,src:'~42:45',open:'Rebuilt in the style of one reference reel',
+ {k:'00',cat:'clients',t:'The client is not always right',hook:'"The client is always right?" Not always.',sel:24,fin:24,rawLen:24,src:'~42:45',open:'Rebuilt in the style of one reference reel',
   obj:'Recreate the look of a reference reel the client shared, on our own footage, without copying its content.',
   strat:'A light editorial stage on top carries the argument; the speaker sits full-width below so the face stays visible the whole time.',
   dec:['Opens on a client chat bubble, "Bhai, isko change kar do", a situation every editor knows','A brief card with Goal, Style and Audience left as "???" shows what the client never said','The myth "The client is always right" is struck through and answered with a handwritten "(not always)"','A timeline card and a growth chart illustrate "apna point rakho" and "niche ke hisaab se edit"'],
   tech:['Reference-style motion cards','Sentence-case captions, white on video','Strike-through and handwritten annotation','Bar-chart build']},
- {k:'01',cat:'craft',t:'The first 3 seconds',hook:'"Pehle 3 second mein message nahi dena… audience ko rokna hai."',sel:29,fin:23,src:'35:35–36:05',open:'2.1 s teaser, then hook card',mix:[59,35,7],gap:2.29,peak:-2.1,
+ {k:'01',cat:'craft',t:'The first 3 seconds',hook:'"Pehle 3 second mein message nahi dena… audience ko rokna hai."',sel:29,fin:23,rawLen:35,src:'35:35–36:05',open:'2.1 s teaser, then hook card',mix:[59,35,7],gap:2.29,peak:-2.1,
   topic:'Hook psychology: what the first three seconds of a reel are for.',why:'a short, universal rule every creator relates to, ending on a clear payoff line.'},
- {k:'02',cat:'clients',t:"Clients don't care about hard work",hook:'"Clients don\'t care ki tum kitna hard work karte ho."',sel:41,fin:29,src:'32:30–33:11',open:'Starts on the hook line, with hook card',mix:[65,30,5],gap:2.38,peak:-2.1,
+ {k:'02',cat:'clients',t:"Clients don't care about hard work",hook:'"Clients don\'t care ki tum kitna hard work karte ho."',sel:41,fin:29,rawLen:47,src:'32:30–33:11',open:'Starts on the hook line, with hook card',mix:[65,30,5],gap:2.38,peak:-2.1,
   topic:'Clients pay for results, not for hours.',why:'a strong opinion as the opener, and the "2 hours vs 8 hours" line makes it shareable.'},
- {k:'03',cat:'ai',t:'AI will replace average editors',hook:'"AI average editors ko toh replace kar sakta hai."',sel:62,fin:54,src:'6:42–7:44',open:'1.7 s teaser, then hook card',mix:[65,31,3],gap:2.2,peak:-1.7,dark:1,
+ {k:'03',cat:'ai',t:'AI will replace average editors',hook:'"AI average editors ko toh replace kar sakta hai."',sel:62,fin:54,rawLen:69,src:'6:42–7:44',open:'1.7 s teaser, then hook card',mix:[65,31,3],gap:2.2,peak:-1.7,dark:1,
   topic:'Will AI replace video editors?',why:'the question editors ask most right now, with a contrarian take and a reassuring payoff.'},
- {k:'04',cat:'craft',t:'Too many effects',hook:'"Kaunsa editing rule ab kaam ka nahi raha?"',sel:55,fin:36,src:'41:51–42:46',open:'2.0 s teaser, then hook card',mix:[51,44,6],gap:2.52,peak:-2.0,host:1,
+ {k:'04',cat:'craft',t:'Too many effects',hook:'"Kaunsa editing rule ab kaam ka nahi raha?"',sel:55,fin:36,rawLen:61,src:'41:51–42:46',open:'2.0 s teaser, then hook card',mix:[51,44,6],gap:2.52,peak:-2.0,host:1,
   topic:'Over-editing: piling on effects and transitions as a sign of insecurity.',why:'it calls out a habit most editors have, with a quotable "insecure editor" line.'},
- {k:'05',cat:'craft',t:'Judge an editor in 10 seconds',hook:'"Sirf 10 second mein editor ko judge karna ho toh kya dekhenge?"',sel:82,fin:56,src:'39:08–40:30',open:'1.9 s teaser, then hook card',mix:[34,64,2],gap:2.2,peak:-1.8,host:1,
+ {k:'05',cat:'craft',t:'Judge an editor in 10 seconds',hook:'"Sirf 10 second mein editor ko judge karna ho toh kya dekhenge?"',sel:82,fin:56,rawLen:88,webLen:20,src:'39:08–40:30',open:'1.9 s teaser, then hook card',mix:[34,64,2],gap:2.2,peak:-1.8,host:1,
   topic:'What an experienced editor looks for in the first seconds of a reel.',why:'a practical checklist viewers can apply to their own work.'},
- {k:'06',cat:'clients',t:'Foreign clients',hook:'"Indian editors foreign clients ke saath ye galti karte hain…"',sel:68,fin:59,src:'57:25–58:33',open:'3.0 s teaser, then hook card',mix:[30,66,3],gap:2.2,peak:-1.6,dark:1,
+ {k:'06',cat:'clients',t:'Foreign clients',hook:'"Indian editors foreign clients ke saath ye galti karte hain…"',sel:68,fin:59,rawLen:74,src:'57:25–58:33',open:'3.0 s teaser, then hook card',mix:[30,66,3],gap:2.2,peak:-1.6,dark:1,
   topic:'Communicating with international clients.',why:'it speaks directly to editors trying to land foreign clients.'},
- {k:'07',cat:'clients',t:'Deadlines beat creativity',hook:'"Deadlines creativity se zyada matter karti hain."',sel:38,fin:25,src:'33:12–33:50',open:'Starts on the hook line, with hook card',mix:[43,50,7],gap:2.2,peak:-2.0,
+ {k:'07',cat:'clients',t:'Deadlines beat creativity',hook:'"Deadlines creativity se zyada matter karti hain."',sel:38,fin:25,rawLen:44,src:'33:12–33:50',open:'Starts on the hook line, with hook card',mix:[43,50,7],gap:2.2,peak:-2.0,
   topic:'Why delivering on time wins more work than one brilliant edit.',why:'a short, clear opinion that freelancers argue about.'},
- {k:'08',cat:'craft',t:'The mute test',hook:'"Ye cut message clarify kar raha hai ya video ko kheench raha hai?"',sel:64,fin:51,src:'15:09–16:13',open:'2.1 s teaser, then hook card',mix:[43,53,4],gap:2.22,peak:-1.9,
+ {k:'08',cat:'craft',t:'The mute test',hook:'"Ye cut message clarify kar raha hai ya video ko kheench raha hai?"',sel:64,fin:51,rawLen:70,webLen:20,src:'15:09–16:13',open:'2.1 s teaser, then hook card',mix:[43,53,4],gap:2.22,peak:-1.9,
   topic:'A simple test for whether each cut earns its place.',why:'it gives viewers a tool they can use on their next edit.'},
- {k:'09',cat:'clients',t:'Not getting clients?',hook:'"Clients nahi aa rahe? Skill kaafi nahi hai."',sel:55,fin:42,src:'29:53–30:48',open:'Starts on the hook line, with hook card',mix:[63,36,2],gap:2.2,peak:-2.1,dark:1,
+ {k:'09',cat:'clients',t:'Not getting clients?',hook:'"Clients nahi aa rahe? Skill kaafi nahi hai."',sel:55,fin:42,rawLen:61,src:'29:53–30:48',open:'Starts on the hook line, with hook card',mix:[63,36,2],gap:2.2,peak:-2.1,dark:1,
   topic:'Why skill alone does not bring clients: visibility and positioning.',why:'it hits the biggest frustration of new editors.'},
- {k:'10',cat:'craft',t:'The background music rule',hook:'"Background music kabhi dialogue se zyada nahi hona chahiye."',sel:48,fin:37,src:'38:20–39:08',open:'1.9 s teaser, then hook card',mix:[41,56,3],gap:2.45,peak:-1.5,
+ {k:'10',cat:'craft',t:'The background music rule',hook:'"Background music kabhi dialogue se zyada nahi hona chahiye."',sel:48,fin:37,rawLen:54,webLen:10,src:'38:20–39:08',open:'1.9 s teaser, then hook card',mix:[41,56,3],gap:2.45,peak:-1.5,
   topic:'Mixing music under speech.',why:'a concrete rule with an easy before-and-after for listeners.'}
 ];
 // sorted for browsing: grouped by topic, reference reel first in its group
@@ -450,8 +455,8 @@ function makePair(host){
  st.load=p=>{st.pause();host.querySelectorAll('.vmsg').forEach(m=>m.remove());
   vr.poster=`media/before_${p.k}.jpg`;vf.poster=`media/after_${p.k}.jpg`;vr.preload=vf.preload='metadata';
   vr.src=`media/before_${p.k}.mp4`;vf.src=`media/after_${p.k}.mp4`;
-  host.querySelector('.rl').textContent='Raw podcast footage · '+p.sel+' s';
-  host.querySelector('.fl2').textContent=p.fin+' s reel';
+  host.querySelector('.rl').textContent='Raw podcast footage · '+(p.rawLen||p.sel)+' s';
+  host.querySelector('.fl2').textContent=p.webLen?(p.webLen+' s preview (full reel '+p.fin+' s)'):(p.fin+' s reel');
   const fx=p.mix?[p.open.split(',')[0],'Captions','Motion cards']:['Reference style','Captions','Motion cards'];
   host.querySelector('.fx').innerHTML=fx.map(x=>`<li>${esc(x)}</li>`).join('');
   bars.forEach(b=>b.style.width=0);tims.forEach((t,i)=>t.textContent=(i?'After ':'Before ')+'0:00')};
@@ -468,8 +473,8 @@ ss.addEventListener('click',()=>{sv.muted=!sv.muted;ss.textContent=sv.muted?'Sou
 const counts={all:S.length};S.forEach(p=>counts[p.cat]=(counts[p.cat]||0)+1);
 $('filters').innerHTML=[['all','All reels'],...Object.entries(CAT)].map(([k,n],i)=>`<button type="button" data-f="${k}" aria-pressed="${i===0}">${n}<span>${counts[k]}</span></button>`).join('');
 $('grid').innerHTML=S.map((p,i)=>`<article class="card rv" data-cat="${p.cat}" data-k="${p.k}">
- <button class="open" type="button" data-open="${p.k}" aria-label="Watch before and after: ${esc(p.t)}"><img class="af" src="media/after_${p.k}.jpg" alt="" loading="lazy" width="540" height="960"><span class="rw"><img src="media/before_${p.k}.jpg" alt="" loading="lazy" width="640" height="360"><span class="chip b">BEFORE</span></span><span class="lab chip a">AFTER</span><span class="play">${ICON.play}</span></button>
- <div class="meta"><span class="no">${String(i+1).padStart(2,'0')} · ${esc(CAT[p.cat])}</span><h3>${esc(p.t)}</h3><span class="ln">${p.k==='00'?'Reference-style reel · <b>'+p.fin+' s</b>':'Raw moment '+p.sel+' s → <b>reel '+p.fin+' s</b>'}</span>
+ <button class="open" type="button" data-open="${p.k}" aria-label="Watch before and after: ${esc(p.t)}"><span class="rw"><img src="media/before_${p.k}.jpg" alt="Raw landscape footage: ${esc(p.t)}" loading="lazy" width="640" height="360"><span class="rwt"><span class="chip b">BEFORE</span><span>Raw · ${p.rawLen||p.sel} s</span></span><span class="play">${ICON.play}</span></span><span class="afwrap"><img class="af" src="media/after_${p.k}.jpg" alt="Finished vertical reel preview: ${esc(p.t)}" loading="lazy" width="540" height="960"><span class="lab chip a">AFTER</span></span></button>
+ <div class="meta"><span class="no">${String(i+1).padStart(2,'0')} · ${esc(CAT[p.cat])}</span><h3>${esc(p.t)}</h3><span class="ln">${p.k==='00'?'Reference-style reel · <b>'+p.fin+' s</b> (raw '+p.rawLen+' s)':(p.webLen?'Raw '+p.sel+' s → <b>'+p.webLen+' s preview</b>':'Raw moment '+p.sel+' s → <b>reel '+p.fin+' s</b>')}</span>
  <div class="row"><button type="button" data-open="${p.k}">Before / after</button><a href="#case-${p.k}">Case study</a></div></div>
 </article>`).join('');
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;
@@ -504,8 +509,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!mm.hidden){setMenu(false);m
 /* inquiry form */
 const NEEDS=['Podcast clips','Talking-head reels','Captions only','Long video to Shorts','Something else'];
 $('fNeeds').innerHTML=NEEDS.map((n,i)=>`<label><input type="checkbox" value="${n}" id="need${i}">${n}</label>`).join('');
-const compose=()=>{const n=[...$('fNeeds').querySelectorAll('input:checked')].map(x=>x.value).join(', ')||'Not specified';const h=$('fHandle').value.trim(),m=$('fMsg').value.trim();
- return `Hi Abhay, I'm ${$('fName').value.trim()||'—'}${h?' ('+h+')':''}.\nI need: ${n}\nRaw footage per month: ${$('fLen').value}\nReels: ${$('fCount').value}${m?'\n'+m:''}`};
+const compose=()=>{const n=[...$('fNeeds').querySelectorAll('input:checked')].map(x=>x.value).join(', ')||'Not specified';const h=$('fHandle').value.trim(),c=$('fContact').value.trim(),m=$('fMsg').value.trim();
+ return `Hi Abhay, I'm ${$('fName').value.trim()||'—'}${h?' ('+h+')':''}.${c?'\nContact: '+c:''}\nI need: ${n}\nRaw footage per month: ${$('fLen').value}\nReels: ${$('fCount').value}${m?'\n'+m:''}`};
 let via='wa';
 $('inq').querySelectorAll('[data-via]').forEach(b=>b.addEventListener('click',()=>via=b.dataset.via));
 $('inq').addEventListener('submit',e=>{e.preventDefault();$('fOk').textContent='';
@@ -529,7 +534,7 @@ function caseHTML(p){
   sec('Editing strategy',`<p>${isRef?esc(p.strat):'This moment was chosen because it is '+esc(p.why)+' The reel switches between three layouts so a visual change lands every 1.5–2.5 seconds; the frame never sits still for more than '+p.gap+' s.'}</p>`),
   sec('Creative decisions',isRef?li(p.dec):li(['Opening: '+p.open+(p.open.startsWith('Starts')?'. The slow lead-in was cut so the first word is the point.':'. The punchline is pulled to 00:00 with a riser and a hard cut back into the clip.'),'Stage: '+(p.dark?'dark':'light')+', with the speaker in a rounded, face-tracked frame',p.host?'The host appears only while asking the question; listening shots were replaced with cards':'Split-screen source shots lock onto Dishant, never the listener','Motion cards show the idea while it is said: step pills, myth-to-truth strikes, highlighted quotes and counters'])),
   sec('Editing techniques',li(isRef?p.tech:['Pauses over 0.25 s tightened to about 0.16 s','Verbal tics trimmed where they sit in their own pause','Punch-ins from 100% to 112% on key lines','Captions at 2–4 words per beat with one highlighted power word','Music ducked 20–24 dB under speech','Pops on card reveals, clicks on checkmarks, whooshes on layout changes'])),
-  sec('Final result',`<p>${isRef?'A '+p.fin+'-second 1080×1920 reel in the reference style.':'A '+p.fin+'-second 1080×1920 reel, '+sh+'% shorter than the chosen moment. Loudness −14 LUFS, true peak '+p.peak+' dBTP. It passed every quality check: captions inside safe zones and clear of the face, no black frames, no dead air.'}</p>`),
+  sec('Final result',`<p>${isRef?'A '+p.fin+'-second 1080×1920 reel in the reference style.':'A '+p.fin+'-second 1080×1920 reel, '+sh+'% shorter than the chosen moment. Loudness −14 LUFS, true peak '+p.peak+' dBTP. It passed every quality check: captions inside safe zones and clear of the face, no black frames, no dead air.'+(p.webLen?' The web preview above shows the first '+p.webLen+' s.':'')}</p>`),
   sec('Tools',`<div class="tools">${TOOLS.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`)
  ].join('');
 }
