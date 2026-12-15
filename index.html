@@ -65,7 +65,7 @@ img,video{display:block;max-width:100%}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv:not(.in),.js .kt:not(.on) .w{opacity:1;transform:none}.js .kt .em{transform:none}}
 /* custom interactive cursor (desktop fine pointer only) */
 .c-dot,.c-ring{display:none;position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;opacity:0;will-change:transform}
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+@media (hover:hover) and (pointer:fine){
  html.has-cur:not(:has(dialog[open])),html.has-cur:not(:has(dialog[open])) a,html.has-cur:not(:has(dialog[open])) button,html.has-cur:not(:has(dialog[open])) summary,html.has-cur:not(:has(dialog[open])) label,html.has-cur:not(:has(dialog[open])) video,html.has-cur:not(:has(dialog[open])) [role=slider]{cursor:none}
  html.has-cur input:not([type=checkbox]),html.has-cur textarea{cursor:text!important}
  html.has-cur select{cursor:pointer!important}
@@ -650,13 +650,13 @@ const revealIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){
 document.querySelectorAll('.rv').forEach(el=>{el.getBoundingClientRect().top<innerHeight?el.classList.add('in'):revealIO.observe(el)});
 
 /* custom interactive cursor */
-if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce){
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
  document.documentElement.classList.add('has-cur');
  const dot=document.createElement('div'),ring=document.createElement('div'),lbl=document.createElement('span');
  dot.className='c-dot';ring.className='c-ring';lbl.className='c-lbl';dot.setAttribute('aria-hidden','true');ring.setAttribute('aria-hidden','true');
  ring.appendChild(lbl);document.body.append(dot,ring);
  let tx=innerWidth/2,ty=innerHeight/2,rx=tx,ry=ty,raf=0,seen=false;
- const draw=()=>{rx+=(tx-rx)*.17;ry+=(ty-ry)*.17;ring.style.transform=`translate3d(${rx}px,${ry}px,0) translate(-50%,-50%)`;raf=Math.abs(tx-rx)+Math.abs(ty-ry)>.12?requestAnimationFrame(draw):0};
+ const draw=()=>{const k=reduce?1:.17;rx+=(tx-rx)*k;ry+=(ty-ry)*k;ring.style.transform=`translate3d(${rx}px,${ry}px,0) translate(-50%,-50%)`;raf=!reduce&&Math.abs(tx-rx)+Math.abs(ty-ry)>.12?requestAnimationFrame(draw):0};
  const kick=()=>{if(!raf)raf=requestAnimationFrame(draw)};
  const setState=el=>{
   const isText=el&&el.closest('input:not([type=checkbox]),textarea,select');
