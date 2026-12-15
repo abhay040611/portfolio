@@ -133,11 +133,11 @@ nav .btn{min-height:42px;padding:0 18px}
 </style>
 <nav id="nav" aria-label="Main"><div class="wrap">
  <a class="logo" href="#top">Abhay Yadav</a>
- <a class="lk" href="#work">Work</a><a class="lk" href="#about">About</a><a class="lk" href="#services">Services</a><a class="lk" href="#contact">Contact</a>
+ <a class="lk" href="#work">Work</a><a class="lk" href="#system">System</a><a class="lk" href="#about">About</a><a class="lk" href="#services">Services</a><a class="lk" href="#contact">Contact</a>
  <a class="btn solid wa" href="https://wa.me/917982744037?text=Hi%20Abhay%2C%20I%20saw%20your%20portfolio%20and%20want%20reels%20edited." target="_blank" rel="noopener">WhatsApp me</a>
  <button class="mbtn" id="mbtn" type="button" aria-expanded="false" aria-controls="mmenu" aria-label="Open menu"><i></i><i></i></button>
 </div>
-<div class="mmenu" id="mmenu" hidden><a href="#work">Work</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a><a class="btn solid" href="https://wa.me/917982744037" target="_blank" rel="noopener">WhatsApp me</a></div></nav>
+<div class="mmenu" id="mmenu" hidden><a href="#work">Work</a><a href="#system">System</a><a href="#about">About</a><a href="#services">Services</a><a href="#contact">Contact</a><a class="btn solid" href="https://wa.me/917982744037" target="_blank" rel="noopener">WhatsApp me</a></div></nav>
 
 <main id="main">
 <div id="home">
@@ -197,15 +197,16 @@ body.casev #case{animation:caseIn .42s var(--ease) both}
 @media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}}
 </style>
-<header id="top" class="band hero"><div class="wrap">
+<header id="top" class="band hero"><canvas id="neural" aria-hidden="true"></canvas><div class="wrap">
  <div>
   <p class="kick"><span class="dot" aria-hidden="true"></span>Short-form video editor · Delhi · Taking new projects</p>
   <h1 class="kt" data-kt>Raw footage in.<br>Reels that <em>stop</em><br>the scroll.</h1>
+  <div class="ai-term" aria-live="off"><span class="tp">&gt;</span><span id="aiType">CLIPFORGE: scanning 62-min podcast...</span><span class="tcur" aria-hidden="true"></span></div>
   <p class="lede rv">I cut podcasts and talking-head videos into Instagram Reels and YouTube Shorts with a hook in the first two seconds, tight pacing, captions, motion graphics and clean sound.</p>
-  <div class="ctas rv"><a class="btn solid" href="#work">See before &amp; after</a><a class="btn" href="#contact">Start a project</a></div>
+  <div class="ctas rv"><a class="btn solid" href="#work">See before &amp; after</a><a class="btn" href="#system">See editing system</a></div>
   <div class="facts rv"><div><b>3 reels</b>best hand-picked edits</div><div><b>1080×1920</b>30 fps, safe-zone captions</div><div><b>−14 LUFS</b>platform loudness</div></div>
  </div>
- <div class="rv"><div class="reelwrap"><div class="reel" id="srBox"><span class="tag">SHOWREEL</span><video id="srVid" src="media/showreel.mp4" poster="media/showreel.jpg" muted loop playsinline preload="metadata" aria-label="Showreel: opening hooks from the 3 featured reels"></video><span class="srpause" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></span></span><button type="button" id="srSnd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg><span>Sound off</span></button></div></div><p class="cap-note">Opening hooks from the 3 featured reels · Click video to pause</p></div>
+ <div class="rv"><div class="reelwrap"><div class="reel" id="srBox"><span class="scanbeam" aria-hidden="true"></span><span class="tag">SHOWREEL</span><video id="srVid" src="media/showreel.mp4" poster="media/showreel.jpg" muted loop playsinline preload="metadata" aria-label="Showreel: opening hooks from the 3 featured reels"></video><span class="srpause" aria-hidden="true"><span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg></span></span><button type="button" id="srSnd" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg><span>Sound off</span></button></div></div><p class="cap-note">Opening hooks from the 3 featured reels · Click video to pause</p></div>
 </div><a class="scue" id="scue" href="#work">Scroll to explore <i>↓</i></a></header>
 
 <div class="marquee" aria-label="Capabilities">
@@ -262,6 +263,86 @@ body.casev #case{animation:caseIn .42s var(--ease) both}
  <p class="lede rv">Three hand-picked reels from "Is Video Editing Still Worth It in 2026?", a 62-minute Hinglish episode of the Tabish Khan Podcast with guest Dishant — showcasing three distinct styles. Open any reel to watch the untouched raw footage and the finished edit side by side.</p>
  <div class="how rv"><span class="chip b">BEFORE</span> raw landscape footage, no edits <span aria-hidden="true">→</span> <span class="chip a">AFTER</span> the vertical reel I delivered</div>
  <div class="grid" id="grid"></div>
+</div></section>
+
+<style>
+#neural{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.72}
+.ai-term{display:inline-flex;align-items:center;gap:8px;margin-top:18px;padding:8px 14px;border-radius:10px;background:rgba(5,22,26,.72);border:1px solid rgba(38,194,201,.32);font:600 13px/1.3 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#26C2C9;max-width:100%;overflow:hidden}
+.ai-term .tp{color:#6DA5C0}
+.tcur{width:8px;height:14px;background:#26C2C9;display:inline-block;animation:blink .9s steps(1) infinite;flex:none}
+@keyframes blink{50%{opacity:0}}
+.scanbeam{position:absolute;left:0;right:0;top:-20%;height:18%;background:linear-gradient(180deg,transparent,rgba(38,194,201,.24),transparent);pointer-events:none;z-index:2;animation:scanBeam 6.5s ease-in-out infinite}
+@keyframes scanBeam{0%{transform:translateY(-10%);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(680%);opacity:0}}
+#system{position:relative;background:var(--bur);overflow:hidden}
+#system::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(38,194,201,.65),transparent)}
+#system h2{font-size:clamp(32px,4.6vw,60px)}
+.sys-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin-top:24px}
+.eq{display:inline-flex;align-items:end;gap:3px;height:22px}
+.eq i{display:block;width:3px;background:#26C2C9;border-radius:2px;height:6px;animation:eqBar 1.1s ease-in-out infinite alternate}
+.eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}.eq i:nth-child(4){animation-delay:.54s}.eq i:nth-child(5){animation-delay:.28s}
+@keyframes eqBar{from{height:4px;opacity:.55}to{height:22px;opacity:1}}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:28px;position:relative}
+.pnode{position:relative;padding:18px 16px;border-radius:18px;background:rgba(5,22,26,.82);border:1px solid rgba(41,77,97,.78);transition:border-color .3s,box-shadow .3s,transform .3s}
+.pnode.act{border-color:#26C2C9;box-shadow:0 0 28px -6px rgba(38,194,201,.55);transform:translateY(-4px)}
+.pnode.done{border-color:rgba(38,194,201,.55);background:rgba(12,112,117,.22)}
+.pnode .pn-tag{display:flex;align-items:center;justify-content:space-between;font:700 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#6DA5C0;letter-spacing:.08em}
+.pnode.act .pn-tag,.pnode.done .pn-tag{color:#26C2C9}
+.pnode .pn-st{width:8px;height:8px;border-radius:50%;background:rgba(109,165,192,.35)}
+.pnode.act .pn-st{background:#26C2C9;box-shadow:0 0 10px #26C2C9;animation:pulse 1s ease-out infinite}
+.pnode.done .pn-st{background:#26C2C9}
+.pnode h3{font-size:14px;font-weight:800;text-transform:uppercase;margin-top:12px;color:var(--sand)}
+.pnode p{font-size:13px;color:var(--sm);margin-top:6px;line-height:1.45}
+.sys-console{margin-top:18px;padding:16px 20px;border-radius:18px;background:#05161A;border:1px solid rgba(41,77,97,.78);font:500 13px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#6DA5C0}
+.sys-bar{height:4px;border-radius:999px;background:rgba(109,165,192,.18);overflow:hidden;margin-bottom:12px}
+.sys-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#0C7075,#26C2C9);transition:width .45s var(--ease)}
+.sys-log{min-height:66px;display:grid;gap:3px}
+.sys-log span b{color:#26C2C9;font-weight:700}
+@media(max-width:980px){.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pipe{grid-template-columns:minmax(0,1fr)}}
+.hud-status{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#6DA5C0}
+.hud-status i{width:7px;height:7px;border-radius:50%;background:#26C2C9;box-shadow:0 0 10px #26C2C9;animation:pulse 2s infinite}
+.ai-fab{position:fixed;left:18px;bottom:18px;z-index:40;display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:0 18px;border-radius:999px;background:linear-gradient(135deg,#0C7075,#072E33);color:var(--sand);border:1.5px solid rgba(38,194,201,.55);font-family:Montserrat,sans-serif;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 14px 32px -10px rgba(15,150,156,.65),0 6px 20px rgba(0,0,0,.45);transition:transform .25s var(--ease),border-color .2s}
+.ai-fab:hover{transform:translateY(-2px);border-color:#26C2C9}
+.ai-panel{position:fixed;left:18px;bottom:76px;z-index:41;width:min(360px,calc(100vw - 36px));border-radius:22px;background:#05161A;border:1.5px solid rgba(38,194,201,.48);box-shadow:0 28px 64px -16px rgba(0,0,0,.85),0 0 40px -18px rgba(15,150,156,.5);overflow:hidden;transform-origin:0 100%;animation:aiOpen .28s var(--ease)}
+.ai-panel[hidden]{display:none}
+@keyframes aiOpen{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+.ai-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(7,46,51,.85);border-bottom:1px solid var(--line)}
+.ai-hd b{font-family:Montserrat,sans-serif;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;display:inline-flex;align-items:center;gap:8px}
+.ai-hd button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--sand);cursor:pointer;font-size:16px;line-height:1}
+.ai-bd{padding:14px 16px;display:grid;gap:12px}
+.ai-msg{font-size:13px;line-height:1.55;color:var(--sand);background:rgba(11,37,46,.8);border:1px solid rgba(41,77,97,.7);border-radius:14px;padding:12px 14px;min-height:66px}
+.ai-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ai-chips button{font-size:12px;font-weight:600;padding:7px 11px;border-radius:999px;border:1px solid rgba(109,165,192,.35);background:transparent;color:var(--sm);cursor:pointer;transition:border-color .2s,background .2s,color .2s}
+.ai-chips button:hover{border-color:#26C2C9;background:rgba(12,112,117,.28);color:var(--sand)}
+.ai-acts{display:flex;gap:8px}
+.ai-acts a,.ai-acts button{flex:1;min-height:38px;font-size:12px;padding:0 12px;border-radius:999px;font-family:Montserrat,sans-serif;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.ai-acts .ap{background:var(--sand);color:var(--bur);border:0}
+.ai-acts .as{background:transparent;color:var(--sand);border:1px solid var(--line)}
+html:has(dialog[open]) .ai-fab,html:has(dialog[open]) .ai-panel{display:none}
+@media(max-width:480px){.ai-fab{left:14px;bottom:16px;padding:0 15px;min-height:46px}.ai-panel{left:14px;bottom:72px}}
+</style>
+<section id="system" class="band"><div class="wrap">
+ <p class="kick">ClipForge · Editing system</p>
+ <h2 class="kt" data-kt>Built like an<br><em>editing</em> system.</h2>
+ <div class="sys-top">
+  <p class="lede rv" style="margin-top:0">A repeatable 5-stage pipeline combines ClipForge automation with hands-on Premiere, After Effects and DaVinci Resolve craft — so every reel passes the same quality checks.</p>
+  <div style="display:flex;align-items:center;gap:14px"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button type="button" class="btn solid" id="runSys">Run demo scan</button></div>
+ </div>
+ <div class="pipe rv" id="pipe">
+  <div class="pnode done" data-st="0"><div class="pn-tag"><span>STAGE 01</span><span class="pn-st"></span></div><h3>Ingest</h3><p>Raw 16:9 podcast, YouTube link or talking-head video.</p></div>
+  <div class="pnode done" data-st="1"><div class="pn-tag"><span>STAGE 02</span><span class="pn-st"></span></div><h3>Hook Detect</h3><p>ClipForge pulls high-energy opening 2 s moments.</p></div>
+  <div class="pnode done" data-st="2"><div class="pn-tag"><span>STAGE 03</span><span class="pn-st"></span></div><h3>Auto-Reframe</h3><p>Face-tracked 9:16 framing locked onto the speaker.</p></div>
+  <div class="pnode done" data-st="3"><div class="pn-tag"><span>STAGE 04</span><span class="pn-st"></span></div><h3>Edit + Motion</h3><p>Premiere cuts, AE motion cards, DaVinci colour &amp; captions.</p></div>
+  <div class="pnode done" data-st="4"><div class="pn-tag"><span>STAGE 05</span><span class="pn-st"></span></div><h3>QC &amp; Export</h3><p>1080×1920, safe zones, zero dead air, −14 LUFS audio.</p></div>
+ </div>
+ <div class="sys-console rv">
+  <div class="sys-bar"><i id="sysBar" style="width:100%"></i></div>
+  <div class="sys-log" id="sysLog">
+   <span><b>[READY]</b> Pipeline idle · click "Run demo scan" to step through the 5 stages.</span>
+   <span><b>[STACK]</b> Premiere Pro · After Effects · DaVinci Resolve · ClipForge · FFmpeg</span>
+   <span><b>[QC]</b> Safe-zone captions · no black frames · no dead air · −14 LUFS</span>
+  </div>
+ </div>
 </div></section>
 
 <style>
@@ -510,7 +591,23 @@ dialog[open]{animation:din .35s var(--ease)}
 
 <a class="fab-wa" href="https://wa.me/917982744037?text=Hi%20Abhay%2C%20I%20saw%20your%20portfolio%20and%20want%20reels%20edited." target="_blank" rel="noopener" aria-label="Message Abhay on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.6a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></svg></a>
 
-<footer><div class="wrap"><span>© 2026 Abhay Yadav · Short-form video editor, Delhi</span><span class="fl"><a href="https://instagram.com/abhaaaayyy_" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/917982744037" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:abhay041106@gmail.com">Email</a><a href="#top">Back to top</a></span><span>Footage: Tabish Khan Podcast, guest Dishant. Shown as portfolio work.</span></div></footer>
+<button type="button" class="ai-fab" id="aiBtn" aria-expanded="false" aria-controls="aiPanel"><span class="dot" aria-hidden="true" style="width:8px;height:8px"></span>Editing Assistant</button>
+<aside class="ai-panel" id="aiPanel" hidden aria-label="Quick Brief Assistant">
+ <div class="ai-hd"><b><span class="dot" aria-hidden="true" style="width:7px;height:7px"></span>Quick Brief Guide</b><button type="button" id="aiClose" aria-label="Close assistant">×</button></div>
+ <div class="ai-bd">
+  <div class="ai-msg" id="aiMsg">Pick a topic below and I'll share the exact workflow details or help you start a project inquiry.</div>
+  <div class="ai-chips" id="aiChips">
+   <button type="button" data-q="podcast">Podcast → Reels</button>
+   <button type="button" data-q="talking">Talking-head edits</button>
+   <button type="button" data-q="captions">Hinglish captions</button>
+   <button type="button" data-q="tools">Tools &amp; QC</button>
+   <button type="button" data-q="send">How to send footage</button>
+  </div>
+  <div class="ai-acts"><button type="button" class="ap" id="aiFill">Fill inquiry form</button><a class="as" href="https://wa.me/917982744037?text=Hi%20Abhay%2C%20I%20saw%20your%20portfolio%20and%20want%20reels%20edited." target="_blank" rel="noopener">WhatsApp</a></div>
+ </div>
+</aside>
+
+<footer><div class="wrap"><span>© 2026 Abhay Yadav · Short-form video editor, Delhi</span><span class="hud-status"><i aria-hidden="true"></i>ALL SYSTEMS READY</span><span class="fl"><a href="https://instagram.com/abhaaaayyy_" target="_blank" rel="noopener">Instagram</a><a href="https://wa.me/917982744037" target="_blank" rel="noopener">WhatsApp</a><a href="mailto:abhay041106@gmail.com">Email</a><a href="#top">Back to top</a></span><span>Footage: Tabish Khan Podcast, guest Dishant. Shown as portfolio work.</span></div></footer>
 
 <script>
 {
@@ -766,6 +863,68 @@ if(matchMedia('(hover:hover) and (pointer:fine)').matches){
 const heroEl=$('top');
 if(heroEl&&matchMedia('(hover:hover) and (pointer:fine)').matches){
  heroEl.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const r=heroEl.getBoundingClientRect();heroEl.style.setProperty('--mx',((e.clientX-r.left)/r.width*100).toFixed(1)+'%');heroEl.style.setProperty('--my',((e.clientY-r.top)/r.height*100).toFixed(1)+'%')},{passive:true});
+}
+
+/* AI hero canvas neural constellation */
+const cv=$('neural');
+if(cv&&heroEl){
+ const cx=cv.getContext('2d');let W=0,H=0,pts=[],mx=-999,my=-999;
+ const resize=()=>{const r=heroEl.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,2);W=cv.width=Math.round(r.width*dpr);H=cv.height=Math.round(r.height*dpr);cv.style.width=r.width+'px';cv.style.height=r.height+'px';cx.setTransform(dpr,0,0,dpr,0,0);const n=r.width<640?18:40;pts=Array.from({length:n},()=>({x:Math.random()*r.width,y:Math.random()*r.height,vx:(Math.random()-.5)*.38,vy:(Math.random()-.5)*.38,rad:1.3+Math.random()*1.4}))};
+ resize();addEventListener('resize',resize,{passive:true});
+ heroEl.addEventListener('pointermove',e=>{const r=heroEl.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top},{passive:true});
+ heroEl.addEventListener('pointerleave',()=>{mx=-999;my=-999});
+ const stepN=()=>{const rw=heroEl.clientWidth,rh=heroEl.clientHeight;cx.clearRect(0,0,rw,rh);
+  for(let i=0;i<pts.length;i++){const a=pts[i];a.x+=a.vx;a.y+=a.vy;if(a.x<0||a.x>rw)a.vx*=-1;if(a.y<0||a.y>rh)a.vy*=-1;
+   const dm=Math.hypot(a.x-mx,a.y-my);if(dm<130&&dm>1){a.x+=(a.x-mx)/dm*.35;a.y+=(a.y-my)/dm*.35}
+   cx.beginPath();cx.arc(a.x,a.y,a.rad,0,6.283);cx.fillStyle='rgba(38,194,201,.65)';cx.fill();
+   for(let j=i+1;j<pts.length;j++){const b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<135){cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.strokeStyle=`rgba(109,165,192,${((1-d/135)*.22).toFixed(3)})`;cx.lineWidth=1;cx.stroke()}}
+   if(dm<150){cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(mx,my);cx.strokeStyle=`rgba(38,194,201,${((1-dm/150)*.34).toFixed(3)})`;cx.lineWidth=1;cx.stroke()}}
+  requestAnimationFrame(stepN)};
+ requestAnimationFrame(stepN);
+}
+
+/* Hero HUD typewriter ticker */
+const aiType=$('aiType');
+if(aiType){
+ const lines=['CLIPFORGE: scanning 62-min podcast...','FACE-TRACK: locking 9:16 active speaker...','CAPTIONS: syncing Hinglish + English beats...','QC ENGINE: verifying −14 LUFS & safe zones...'];
+ let li=0,ci=0,del=false;
+ const tickT=()=>{const s=lines[li];if(!del){aiType.textContent=s.slice(0,++ci);if(ci>=s.length){del=true;return setTimeout(tickT,1500)}}else{aiType.textContent=s.slice(0,--ci);if(ci<=0){del=false;li=(li+1)%lines.length;return setTimeout(tickT,260)}}setTimeout(tickT,del?22:42)};
+ setTimeout(tickT,600);
+}
+
+/* Interactive ClipForge 5-stage pipeline simulator */
+const runSys=$('runSys'),sysBar=$('sysBar'),sysLog=$('sysLog'),pnodes=[...document.querySelectorAll('.pnode')];
+if(runSys){
+ let sysBusy=false;
+ const logs=[
+  '[01 INGEST] Loading raw 16:9 podcast source and audio stream...',
+  '[02 HOOK] ClipForge flagging high-retention opening 2-second beats...',
+  '[03 REFRAME] Face-tracking active speaker inside 9:16 vertical crop...',
+  '[04 CRAFT] Applying Premiere cuts, AE motion cards, DaVinci colour & captions...',
+  '[05 QC] Export ready: 1080×1920 · safe zones clear · zero dead air · −14 LUFS.'
+ ];
+ runSys.addEventListener('click',()=>{if(sysBusy)return;sysBusy=true;runSys.textContent='Scanning...';sysBar.style.width='0%';pnodes.forEach(n=>n.classList.remove('act','done'));sysLog.innerHTML='<span><b>[START]</b> Running ClipForge 5-stage workflow preview...</span>';
+  logs.forEach((msg,i)=>setTimeout(()=>{if(i>0){pnodes[i-1].classList.remove('act');pnodes[i-1].classList.add('done')}pnodes[i].classList.add('act');sysBar.style.width=((i+1)*20)+'%';const sp=document.createElement('span');const [tag,...rest]=msg.split(' ');sp.innerHTML=`<b>${tag}</b> ${esc(rest.join(' '))}`;sysLog.appendChild(sp);while(sysLog.children.length>3)sysLog.firstChild.remove();
+   if(i===logs.length-1)setTimeout(()=>{pnodes[i].classList.remove('act');pnodes[i].classList.add('done');runSys.textContent='Replay scan';sysBusy=false},520)},i*680+150))});
+}
+
+/* Client-side Quick Brief Assistant drawer */
+const aiBtn=$('aiBtn'),aiPanel=$('aiPanel'),aiClose=$('aiClose'),aiMsg=$('aiMsg'),aiFill=$('aiFill');
+if(aiBtn&&aiPanel){
+ const ans={
+  podcast:['Podcast → Reels: Send a Drive, YouTube or podcast link. ClipForge helps pick tight hooks, then I cut, caption, grade and export 1080×1920 reels at −14 LUFS.','Podcast clips'],
+  talking:['Talking-head edits: Jump cuts, punch-ins (100%→112%), face-tracked 9:16 framing, safe-zone captions and sound cleanup in Premiere Pro.','Talking-head reels'],
+  captions:['Hinglish & English captions: Word-by-word highlights timed to speech beats, kept safely inside Reels & Shorts UI zones.','Captions only'],
+  tools:['Stack & QC: Premiere Pro (edit), After Effects (motion graphics), DaVinci Resolve (colour), ClipForge (clipping pipeline), FFmpeg (QC for no dead air, no black frames & −14 LUFS).',''],
+  send:['How to start: Click "Fill inquiry form" below or message on WhatsApp (+91 79827 44037) with your footage link and one reel style you like.','']
+ };
+ let lastNeed='',tt=0;
+ const typeMsg=text=>{clearInterval(tt);let i=0;aiMsg.textContent='';tt=setInterval(()=>{aiMsg.textContent=text.slice(0,++i);if(i>=text.length)clearInterval(tt)},14)};
+ const toggle=open=>{aiPanel.hidden=!open;aiBtn.setAttribute('aria-expanded',String(open))};
+ aiBtn.addEventListener('click',()=>toggle(aiPanel.hidden));
+ aiClose.addEventListener('click',()=>toggle(false));
+ $('aiChips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(!b)return;const [txt,need]=ans[b.dataset.q];lastNeed=need;typeMsg(txt)});
+ aiFill.addEventListener('click',()=>{toggle(false);if(lastNeed){const cb=[...$('fNeeds').querySelectorAll('input')].find(x=>x.value===lastNeed);if(cb)cb.checked=true}$('contact').scrollIntoView({behavior:'smooth'});setTimeout(()=>$('fName').focus(),450)});
 }
 }
 </script>
