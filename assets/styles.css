@@ -269,6 +269,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .craft-tile:hover { transform: translateY(-4px); border-color: rgba(27, 168, 176, 0.5); }
 .craft-tile img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: 50% 42%; transition: transform 0.55s var(--ease); }
+.craft-tile:nth-child(1) img { object-position: 50% 22%; }
+.craft-tile:nth-child(3) img { object-position: 50% 20%; }
 .craft-tile:hover img { transform: scale(1.04); }
 .craft-tile figcaption { padding: 9px 12px; font-size: 12px; font-weight: 600; color: var(--muted); border-top: 1px solid var(--line); }
 
@@ -427,7 +429,7 @@ dialog[open] { animation: dlgIn 0.3s var(--ease); }
   .case-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 720px) {
-  .nav-links { display: none; }
+  .nav-links, .nav-wa { display: none; }
   .menu-btn { display: block; }
   .about-grid { grid-template-columns: minmax(0, 1fr); }
   .portrait { max-width: 240px; }
