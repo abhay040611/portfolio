@@ -1,4 +1,4 @@
-/* Abhay Yadav Portfolio — Zero-dependency accessible frontend logic */
+/* Abhay Yadav — Compact Portfolio JS (Zero dependencies, smooth animations) */
 (() => {
   'use strict';
 
@@ -17,28 +17,96 @@
   };
 
   document.documentElement.classList.add('js');
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ── Render 3 curated work cards with stagger ── */
+  $('work-grid').innerHTML = D.projects
+    .map(
+      (p, i) => `
+      <article class="proj-card rv" style="--st:${i * 90}ms" data-id="${p.id}">
+        <button class="proj-open" type="button" data-open="${p.id}" aria-label="Compare before and after: ${esc(p.title)}">
+          <span class="proj-before-bar">
+            <img src="${p.rawPoster}" alt="Raw landscape frame for ${esc(p.title)}" width="640" height="360" loading="lazy">
+            <span class="proj-before-info">
+              <span class="badge">Before</span>
+              <span class="tnum">Raw · ${p.rawFileSeconds} s</span>
+            </span>
+            <span class="proj-play-icon">${ICON.play}</span>
+          </span>
+          <span class="proj-poster">
+            <img src="${p.finalPoster}" alt="Final vertical reel frame for ${esc(p.title)}" width="540" height="960" loading="lazy">
+            <span class="badge badge-after">After</span>
+          </span>
+        </button>
+        <div class="proj-body">
+          <div class="proj-meta-top">
+            <span class="tnum">${p.num} · ${esc(p.category)}</span>
+            <span class="badge">Demo</span>
+          </div>
+          <h3>${esc(p.title)}</h3>
+          <p class="proj-specs tnum">${p.selectedSeconds} s → <strong>${p.finalSeconds} s reel</strong></p>
+          <div class="proj-actions">
+            <button class="btn btn-primary btn-sm" type="button" data-open="${p.id}">Before / after</button>
+            <a class="btn btn-sm" href="#case-${p.id}">Case study</a>
+          </div>
+        </div>
+      </article>`
+    )
+    .join('');
+
+  /* Hover muted video preview on desktop cards */
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    document.querySelectorAll('.proj-card').forEach((card) => {
+      let vid = null;
+      let timer = null;
+      const stop = () => {
+        clearTimeout(timer);
+        if (vid) {
+          const old = vid;
+          vid = null;
+          old.pause();
+          old.remove();
+        }
+      };
+      card.addEventListener('mouseenter', () => {
+        timer = setTimeout(() => {
+          if (dlg.open || document.body.classList.contains('case-open')) return;
+          const nv = document.createElement('video');
+          nv.className = 'pvvid';
+          nv.src = `media/after_${card.dataset.id}.mp4`;
+          nv.muted = true;
+          nv.loop = true;
+          nv.playsInline = true;
+          nv.preload = 'auto';
+          vid = nv;
+          nv.addEventListener('canplay', () => { if (vid === nv) nv.classList.add('on'); }, { once: true });
+          card.querySelector('.proj-poster').appendChild(nv);
+          nv.play().catch(() => { if (vid === nv) stop(); });
+        }, 150);
+      });
+      card.addEventListener('mouseleave', stop);
+      card.addEventListener('click', stop);
+    });
+  }
 
   /* ── Synchronized Before / After pair player ── */
   const players = [];
-
   function createPairPlayer(host) {
     host.innerHTML = `
       <div class="pair-grid">
-        <div class="pv-raw">
+        <div>
           <div class="pv-head"><span class="badge">Before</span><span class="js-raw-label"></span></div>
-          <div class="pv-box pv-box-raw"><video playsinline preload="none" loop aria-label="Before: untouched raw podcast footage"></video></div>
+          <div class="pv-box pv-box-raw"><video playsinline preload="none" loop aria-label="Before: raw footage"></video></div>
           <ul class="pv-tags"><li>16:9 landscape</li><li>No captions</li><li>Original pacing</li></ul>
         </div>
         <div class="pv-fin">
           <div class="pv-head"><span class="badge badge-after">After</span><span class="js-fin-label"></span></div>
-          <div class="pv-box pv-box-fin"><video playsinline preload="none" loop aria-label="After: final vertical edited reel"></video></div>
+          <div class="pv-box pv-box-fin"><video playsinline preload="none" loop aria-label="After: final reel"></video></div>
           <ul class="pv-tags js-fin-tags"></ul>
         </div>
       </div>
       <div class="pbar">
         <button class="btn btn-primary btn-sm js-play" type="button">${ICON.play}<span>Play both</span></button>
-        <button class="btn btn-sm js-reset" type="button" aria-label="Restart both videos">${ICON.reset}</button>
+        <button class="btn btn-sm js-reset" type="button" aria-label="Restart both">${ICON.reset}</button>
         <span class="pbar-sp"></span>
         <span class="seg" role="group" aria-label="Audio source">
           <button type="button" data-audio="raw" aria-pressed="false">Hear before</button>
@@ -56,7 +124,6 @@
     const sliders = host.querySelectorAll('.seek-bar');
     const fills = host.querySelectorAll('.seek-bar i');
     const times = host.querySelectorAll('.js-time');
-
     const state = { vr, vf, audio: 'fin', playing: false };
 
     const applyAudio = () => {
@@ -66,57 +133,36 @@
         b.setAttribute('aria-pressed', String(b.dataset.audio === state.audio))
       );
     };
-
-    const syncPlayBtn = () => {
+    const syncBtn = () => {
       playBtn.innerHTML = state.playing ? `${ICON.pause}<span>Pause</span>` : `${ICON.play}<span>Play both</span>`;
     };
-
-    state.pause = () => {
-      vr.pause();
-      vf.pause();
-      state.playing = false;
-      syncPlayBtn();
-    };
-
+    state.pause = () => { vr.pause(); vf.pause(); state.playing = false; syncBtn(); };
     state.play = async () => {
       players.forEach((p) => { if (p !== state && p.playing) p.pause(); });
       muteShowreel();
       applyAudio();
       state.playing = true;
-      syncPlayBtn();
-      try {
-        await Promise.all([vr.play(), vf.play()]);
-      } catch {
+      syncBtn();
+      try { await Promise.all([vr.play(), vf.play()]); }
+      catch {
         if (!state.playing) return;
         state.audio = 'off';
         applyAudio();
-        try {
-          await Promise.all([vr.play(), vf.play()]);
-        } catch {
-          state.playing = false;
-          syncPlayBtn();
-        }
+        try { await Promise.all([vr.play(), vf.play()]); }
+        catch { state.playing = false; syncBtn(); }
       }
     };
 
     playBtn.addEventListener('click', () => (state.playing ? state.pause() : state.play()));
-    host.querySelector('.js-reset').addEventListener('click', () => {
-      vr.currentTime = 0;
-      vf.currentTime = 0;
-      state.play();
-    });
+    host.querySelector('.js-reset').addEventListener('click', () => { vr.currentTime = 0; vf.currentTime = 0; state.play(); });
     host.querySelectorAll('[data-audio]').forEach((btn) =>
-      btn.addEventListener('click', () => {
-        state.audio = btn.dataset.audio;
-        applyAudio();
-      })
+      btn.addEventListener('click', () => { state.audio = btn.dataset.audio; applyAudio(); })
     );
 
     [[vr, 0, 'Before'], [vf, 1, 'After']].forEach(([video, idx, label]) => {
       const update = () => {
         const dur = video.duration || 0;
-        const pct = dur ? (video.currentTime / dur) * 100 : 0;
-        fills[idx].style.width = `${pct}%`;
+        fills[idx].style.width = `${dur ? (video.currentTime / dur) * 100 : 0}%`;
         times[idx].textContent = `${label} ${fmt(video.currentTime)} / ${fmt(dur)}`;
         sliders[idx].setAttribute('aria-valuemax', String(Math.round(dur)));
         sliders[idx].setAttribute('aria-valuenow', String(Math.round(video.currentTime)));
@@ -129,7 +175,6 @@
           box.insertAdjacentHTML('beforeend', '<p class="pv-msg">Video could not load. Please refresh.</p>');
         }
       });
-
       sliders[idx].addEventListener('click', (e) => {
         if (!video.duration) return;
         const r = e.currentTarget.getBoundingClientRect();
@@ -138,15 +183,8 @@
       });
       sliders[idx].addEventListener('keydown', (e) => {
         if (!video.duration) return;
-        if (e.key === 'ArrowRight') {
-          e.preventDefault();
-          video.currentTime = Math.min(video.duration, video.currentTime + 3);
-          update();
-        } else if (e.key === 'ArrowLeft') {
-          e.preventDefault();
-          video.currentTime = Math.max(0, video.currentTime - 3);
-          update();
-        }
+        if (e.key === 'ArrowRight') { e.preventDefault(); video.currentTime = Math.min(video.duration, video.currentTime + 3); update(); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); video.currentTime = Math.max(0, video.currentTime - 3); update(); }
       });
     });
 
@@ -158,15 +196,13 @@
       vr.preload = vf.preload = 'metadata';
       vr.src = p.rawVideo;
       vf.src = p.finalVideo;
-      host.querySelector('.js-raw-label').textContent = `Raw source clip · ${p.rawFileSeconds} s`;
-      host.querySelector('.js-fin-label').textContent = `Final 9:16 edit · ${p.finalSeconds} s`;
+      host.querySelector('.js-raw-label').textContent = `Raw source · ${p.rawFileSeconds} s`;
+      host.querySelector('.js-fin-label').textContent = `Final 9:16 · ${p.finalSeconds} s`;
       host.querySelector('.js-fin-tags').innerHTML = [p.styleLabel, 'Hinglish captions', '−14 LUFS']
-        .map((t) => `<li>${esc(t)}</li>`)
-        .join('');
+        .map((t) => `<li>${esc(t)}</li>`).join('');
       fills.forEach((f) => { f.style.width = '0%'; });
       times[0].textContent = 'Before 0:00 / 0:00';
       times[1].textContent = 'After 0:00 / 0:00';
-      sliders.forEach((s) => { s.setAttribute('aria-valuenow', '0'); });
     };
 
     applyAudio();
@@ -174,7 +210,7 @@
     return state;
   }
 
-  /* ── Showreel controls ── */
+  /* ── Showreel ── */
   const srVid = $('sr-vid');
   const srFrame = $('sr-frame');
   const srSound = $('sr-sound');
@@ -187,177 +223,27 @@
       srSound.setAttribute('aria-pressed', 'false');
     }
   }
-
-  if (srVid && srFrame && srSound) {
-    new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (reduceMotion && srVid.muted) return;
-          if (srUserPaused) return;
-          if (entry.isIntersecting && !document.body.classList.contains('case-open') && !dlg.open) {
-            srVid.play().catch(() => {});
-          } else {
-            srVid.pause();
-          }
-        });
-      },
-      { threshold: 0.3 }
-    ).observe(srVid);
-
+  if (srVid) {
+    new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (srUserPaused) return;
+        if (entry.isIntersecting && !document.body.classList.contains('case-open') && !dlg.open) srVid.play().catch(() => {});
+        else srVid.pause();
+      });
+    }, { threshold: 0.3 }).observe(srVid);
     srVid.addEventListener('click', () => {
-      if (srVid.paused) {
-        srUserPaused = false;
-        srFrame.classList.remove('is-paused');
-        srVid.play().catch(() => {});
-      } else {
-        srUserPaused = true;
-        srVid.pause();
-        srFrame.classList.add('is-paused');
-      }
+      if (srVid.paused) { srUserPaused = false; srFrame.classList.remove('is-paused'); srVid.play().catch(() => {}); }
+      else { srUserPaused = true; srVid.pause(); srFrame.classList.add('is-paused'); }
     });
-
     srSound.addEventListener('click', () => {
       srVid.muted = !srVid.muted;
       srSound.innerHTML = srVid.muted ? ICON.sndOff : ICON.sndOn;
       srSound.setAttribute('aria-pressed', String(!srVid.muted));
-      if (!srVid.muted) {
-        srUserPaused = false;
-        srFrame.classList.remove('is-paused');
-        players.forEach((p) => { if (p.playing) p.pause(); });
-        srVid.play().catch(() => {});
-      }
+      if (!srVid.muted) { srUserPaused = false; srFrame.classList.remove('is-paused'); players.forEach((p) => { if (p.playing) p.pause(); }); srVid.play().catch(() => {}); }
     });
   }
 
-  /* ── Render Sections from data.js ── */
-  $('work-grid').innerHTML = D.projects
-    .map(
-      (p) => `
-      <article class="proj-card rv">
-        <button class="proj-open" type="button" data-open="${p.id}" aria-label="Compare before and after: ${esc(p.title)}">
-          <span class="proj-before-bar">
-            <img src="${p.rawPoster}" alt="Raw landscape frame for ${esc(p.title)}" width="640" height="360" loading="lazy">
-            <span class="proj-before-info">
-              <span class="badge">Before</span>
-              <span class="tnum">Raw · ${p.rawFileSeconds} s</span>
-            </span>
-            <span class="proj-play-icon">${ICON.play}</span>
-          </span>
-          <span class="proj-poster">
-            <img src="${p.finalPoster}" alt="Final edited vertical frame for ${esc(p.title)}" width="540" height="960" loading="lazy">
-            <span class="badge badge-after">After</span>
-          </span>
-        </button>
-        <div class="proj-body">
-          <div class="proj-meta-top">
-            <span class="tnum">${p.num} · ${esc(p.category)}</span>
-            <span class="badge">${esc(p.projectType)}</span>
-          </div>
-          <h3>${esc(p.title)}</h3>
-          <p class="proj-desc">${esc(p.summary)}</p>
-          <p class="proj-specs tnum">Selected ${p.selectedSeconds} s → <strong>Final ${p.finalSeconds} s</strong> · ${esc(p.styleLabel)}</p>
-          <div class="proj-actions">
-            <button class="btn btn-primary btn-sm" type="button" data-open="${p.id}">Before / after</button>
-            <a class="btn btn-sm" href="#case-${p.id}">Case study</a>
-          </div>
-        </div>
-      </article>`
-    )
-    .join('');
-
-  /* Video editing showcase (inline tabbed player) */
-  const showcaseTabs = $('showcase-tabs');
-  const showcasePlayer = createPairPlayer($('showcase-pair'));
-
-  function selectShowcase(id) {
-    const p = D.projects.find((x) => x.id === id) || D.projects[0];
-    showcaseTabs.querySelectorAll('button').forEach((b) =>
-      b.setAttribute('aria-selected', String(b.dataset.id === p.id))
-    );
-    $('showcase-title').textContent = `${p.num} · ${p.title}`;
-    $('showcase-sub').textContent = `${p.projectType} · ${p.styleLabel} · Source ${p.sourceRange}`;
-    showcasePlayer.load(p);
-  }
-
-  showcaseTabs.innerHTML = D.projects
-    .map(
-      (p, i) =>
-        `<button class="showcase-tab" type="button" role="tab" data-id="${p.id}" aria-selected="${i === 0}">${p.num} · ${esc(p.title)}</button>`
-    )
-    .join('');
-  showcaseTabs.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-id]');
-    if (b) selectShowcase(b.dataset.id);
-  });
-  selectShowcase(D.projects[0].id);
-
-  /* Motion graphics showcase */
-  $('motion-grid').innerHTML = D.motionPlates
-    .map(
-      (m) => `
-      <article class="motion-card rv">
-        <div class="motion-media">
-          <img src="${m.image}" alt="${esc(m.label)} — ${esc(m.note)}" width="${m.width}" height="${m.height}" loading="lazy">
-        </div>
-        <div class="motion-body">
-          <span class="badge">${esc(m.tool)}</span>
-          <h3>${esc(m.label)}</h3>
-          <p>${esc(m.note)}</p>
-          <div class="motion-foot">
-            <span style="font-size:12px;color:var(--paper-muted)">Demonstration frame</span>
-            <a class="btn btn-sm" href="#case-${m.linkedProject}">View reel</a>
-          </div>
-        </div>
-      </article>`
-    )
-    .join('');
-
-  /* AI-assisted workflow */
-  $('workflow-list').innerHTML = D.workflowStages
-    .map(
-      (s) => `
-      <article class="wf-card rv">
-        <div class="wf-top">
-          <span class="wf-num">${s.num}</span>
-          <span class="badge${s.kind === 'AI-assisted' ? ' badge-accent' : ''}">${esc(s.kind)}</span>
-        </div>
-        <h3>${esc(s.title)}</h3>
-        <p>${esc(s.detail)}</p>
-      </article>`
-    )
-    .join('');
-
-  /* Services */
-  $('svc-grid').innerHTML = D.services
-    .map(
-      (s) => `
-      <article class="svc-card rv">
-        <span class="badge">${esc(s.tool)}</span>
-        <h3>${esc(s.title)}</h3>
-        <p>${esc(s.detail)}</p>
-        <p class="svc-deliv"><span>Deliverables</span>${esc(s.deliverables)}</p>
-      </article>`
-    )
-    .join('');
-
-  /* Process */
-  $('process-row').innerHTML = D.process
-    .map(
-      (s) => `
-      <div class="proc-step rv">
-        <span>STEP ${s.num}</span>
-        <h3>${esc(s.title)}</h3>
-        <p>${esc(s.detail)}</p>
-      </div>`
-    )
-    .join('');
-
-  /* FAQs */
-  $('faq-list').innerHTML = D.faqs
-    .map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`)
-    .join('');
-
-  /* ── Comparison Modal Dialog ── */
+  /* ── Comparison Modal ── */
   const dlg = $('dlg');
   const dlgPair = createPairPlayer($('dlg-pair'));
   let activeDlgId = null;
@@ -370,22 +256,13 @@
     $('dlg-meta').textContent = `${p.num} · ${p.category} · ${p.projectType}`;
     $('dlg-title').textContent = p.title;
     $('dlg-case').href = `#case-${p.id}`;
-    if (!dlg.open) {
-      if (srVid) srVid.pause();
-      dlg.showModal();
-    }
+    if (!dlg.open) { if (srVid) srVid.pause(); dlg.showModal(); }
   }
-
   function stepDialog(dir) {
     const idx = D.projects.findIndex((x) => x.id === activeDlgId);
-    const next = D.projects[(idx + dir + D.projects.length) % D.projects.length];
-    openDialog(next.id);
+    openDialog(D.projects[(idx + dir + D.projects.length) % D.projects.length].id);
   }
-
-  $('work-grid').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-open]');
-    if (b) openDialog(b.dataset.open);
-  });
+  $('work-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openDialog(b.dataset.open); });
   $('dlg-close').addEventListener('click', () => dlg.close());
   $('dlg-prev').addEventListener('click', () => stepDialog(-1));
   $('dlg-next').addEventListener('click', () => stepDialog(1));
@@ -401,63 +278,33 @@
       dlgPair.playing ? dlgPair.pause() : dlgPair.play();
     }
     if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) {
-      const targetAudio = dlgPair.audio === 'fin' ? 'raw' : 'fin';
-      dlg.querySelector(`[data-audio="${targetAudio}"]`)?.click();
+      dlg.querySelector(`[data-audio="${dlgPair.audio === 'fin' ? 'raw' : 'fin'}"]`)?.click();
     }
   });
 
   /* ── Case Study Router ── */
   const casePair = createPairPlayer($('case-pair'));
-
   function renderCaseStats(p) {
     const shortenPct = Math.round((1 - p.finalSeconds / p.selectedSeconds) * 100);
     const kpis = p.layoutMix
-      ? [
-          [`−${shortenPct}%`, 'Shorter than selected clip'],
-          [`${p.maxStaticGap} s`, 'Max static frame gap'],
-          [`${p.truePeak} dBTP`, 'True peak loudness'],
-          ['−14 LUFS', 'Delivery loudness target']
-        ]
-      : [
-          [`${p.finalSeconds} s`, 'Reference-style vertical reel'],
-          ['9:16', 'Split stage + speaker frame'],
-          ['1080×1920', 'Delivery resolution'],
-          ['−14 LUFS', 'Delivery loudness target']
-        ];
-
+      ? [[`−${shortenPct}%`, 'Shorter than selected clip'], [`${p.maxStaticGap} s`, 'Max static gap'], [`${p.truePeak} dBTP`, 'True peak'], ['−14 LUFS', 'Loudness target']]
+      : [[`${p.finalSeconds} s`, 'Reference-style reel'], ['9:16', 'Split editorial stage'], ['1080×1920', 'Delivery format'], ['−14 LUFS', 'Loudness target']];
     const mix = p.layoutMix
-      ? `<div class="mix-box">
-          <div class="mix-head"><strong>Three-layout time split</strong><span>Frequent visual reset pacing</span></div>
-          <div class="mix-bar" role="img" aria-label="Layout time split: ${p.layoutMix[0]}%, ${p.layoutMix[1]}%, ${p.layoutMix[2]}%">
-            ${p.layoutMix.map((v) => `<i style="flex:${v}"></i>`).join('')}
-          </div>
-          <div class="mix-leg">
-            <span><u style="background:var(--ink)"></u>Layout 1 · ${p.layoutMix[0]}%</span>
-            <span><u style="background:var(--accent)"></u>Layout 2 · ${p.layoutMix[1]}%</span>
-            <span><u style="background:#3E5961"></u>Layout 3 · ${p.layoutMix[2]}%</span>
-          </div>
-        </div>`
+      ? `<div class="mix-box"><div class="mix-head"><strong>Three-layout time split</strong><span>Visual change pacing</span></div><div class="mix-bar">${p.layoutMix.map((v) => `<i style="flex:${v}"></i>`).join('')}</div><div class="mix-leg"><span><u style="background:var(--ink)"></u>Layout 1 · ${p.layoutMix[0]}%</span><span><u style="background:var(--accent)"></u>Layout 2 · ${p.layoutMix[1]}%</span><span><u style="background:#3E5961"></u>Layout 3 · ${p.layoutMix[2]}%</span></div></div>`
       : '';
-
-    return `<div class="case-kpis">${kpis
-      .map(([v, l]) => `<div class="kpi-card"><strong class="tnum">${esc(v)}</strong><span>${esc(l)}</span></div>`)
-      .join('')}</div>${mix}`;
+    return `<div class="case-kpis">${kpis.map(([v, l], i) => `<div class="kpi-card" style="animation-delay:${i * 70}ms"><strong class="tnum">${esc(v)}</strong><span>${esc(l)}</span></div>`).join('')}</div>${mix}`;
   }
-
   function renderCaseSections(p) {
-    const list = (items) => `<ul class="check-list">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
-    const sec = (title, body) => `<section class="case-sec"><h3>${esc(title)}</h3>${body}</section>`;
-
+    const li = (a) => `<ul class="check-list">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const sec = (h, b) => `<section class="case-sec"><h3>${esc(h)}</h3>${b}</section>`;
     return [
-      sec('Classification & overview', `<p><strong>${esc(p.projectType)}.</strong> ${esc(p.summary)}</p>`),
-      sec('Source footage', `<p>${esc(D.sourceEpisode)} Selected segment: <span class="tnum">${esc(p.sourceRange)}</span> (${p.selectedSeconds} s moment, ${p.rawFileSeconds} s raw preview file).</p>`),
-      sec('Objective', `<p>${esc(p.objective)}</p>`),
-      sec('My contribution', list(p.contribution)),
-      sec('Editing breakdown', list(p.breakdown)),
-      sec('Tools used', `<div class="case-tools">${p.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</div>`)
+      sec('Overview', `<p><strong>${esc(p.projectType)}.</strong> ${esc(p.summary)}</p>`),
+      sec('Source footage', `<p>${esc(D.sourceEpisode)} Stretch: <span class="tnum">${esc(p.sourceRange)}</span> (${p.selectedSeconds} s moment, ${p.rawFileSeconds} s raw file).</p>`),
+      sec('My contribution', li(p.contribution)),
+      sec('Editing breakdown', li(p.breakdown)),
+      sec('Tools', `<div class="case-tools">${p.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</div>`)
     ].join('');
   }
-
   function handleRoute() {
     const match = location.hash.match(/^#case-(\d\d)$/);
     if (match) {
@@ -473,45 +320,39 @@
       $('case-stats').innerHTML = renderCaseStats(p);
       $('case-sections').innerHTML = renderCaseSections(p);
       casePair.load(p);
-      const idx = D.projects.indexOf(p);
-      $('case-prev').href = `#case-${D.projects[(idx - 1 + D.projects.length) % D.projects.length].id}`;
-      $('case-next').href = `#case-${D.projects[(idx + 1) % D.projects.length].id}`;
-      document.title = `${p.title} · Case Study · Abhay Yadav`;
+      const i = D.projects.indexOf(p);
+      $('case-prev').href = `#case-${D.projects[(i - 1 + D.projects.length) % D.projects.length].id}`;
+      $('case-next').href = `#case-${D.projects[(i + 1) % D.projects.length].id}`;
+      document.title = `${p.title} · Abhay Yadav`;
       scrollTo(0, 0);
       $('case-title').focus({ preventScroll: true });
       updateScrollUI();
     } else if (document.body.classList.contains('case-open')) {
       document.body.classList.remove('case-open');
       casePair.pause();
-      document.title = 'Abhay Yadav · Video Editor, Motion Graphics Designer & AI Workflow Developer';
-      let target = null;
-      try { target = location.hash ? document.querySelector(location.hash) : null; } catch {}
-      if (target) target.scrollIntoView();
+      document.title = 'Abhay Yadav · Video Editor, Motion Graphics & AI Workflows';
+      let t = null;
+      try { t = location.hash ? document.querySelector(location.hash) : null; } catch {}
+      if (t) t.scrollIntoView();
       updateScrollUI();
     }
   }
-
   addEventListener('hashchange', handleRoute);
   handleRoute();
 
-  /* ── Mobile Navigation Drawer ── */
+  /* ── Mobile Drawer ── */
   const menuBtn = $('menu-btn');
   const drawer = $('mobile-drawer');
   const setDrawer = (open) => {
     menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     drawer.hidden = !open;
   };
   menuBtn.addEventListener('click', () => setDrawer(drawer.hidden));
   drawer.addEventListener('click', (e) => { if (e.target.closest('a')) setDrawer(false); });
-  addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !drawer.hidden) {
-      setDrawer(false);
-      menuBtn.focus();
-    }
-  });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) { setDrawer(false); menuBtn.focus(); } });
 
-  /* ── Scroll Progress & Active Nav Highlight ── */
+  /* ── Scroll Progress, Active Nav & Portrait Parallax ── */
   const nav = $('site-nav');
   const navLinks = [...document.querySelectorAll('.nav-links a')];
   const spyTargets = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
@@ -519,10 +360,12 @@
   function updateScrollUI() {
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     nav.style.setProperty('--sp', maxScroll > 0 ? String(Math.min(1, scrollY / maxScroll)) : '0');
-    if (document.body.classList.contains('case-open')) {
-      navLinks.forEach((a) => a.removeAttribute('aria-current'));
-      return;
+    const abImg = document.querySelector('#about .portrait img');
+    if (abImg && !document.body.classList.contains('case-open')) {
+      const r = abImg.parentNode.getBoundingClientRect();
+      abImg.style.setProperty('--py', `${Math.max(-16, Math.min(16, (innerHeight / 2 - (r.top + r.height / 2)) * 0.045)).toFixed(1)}px`);
     }
+    if (document.body.classList.contains('case-open')) { navLinks.forEach((a) => a.removeAttribute('aria-current')); return; }
     let current = '';
     const y = scrollY + 130;
     spyTargets.forEach((sec) => { if (sec.offsetTop <= y) current = `#${sec.id}`; });
@@ -534,130 +377,63 @@
   addEventListener('scroll', updateScrollUI, { passive: true });
   updateScrollUI();
 
-  /* ── Subtle Reveal on Scroll ── */
-  const revealObserver = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          revealObserver.unobserve(entry.target);
-        }
-      });
-    },
-    { rootMargin: '0px 0px -6% 0px' }
-  );
+  /* ── Scroll Reveal Observer ── */
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
+    });
+  }, { rootMargin: '0px 0px -6% 0px' });
   document.querySelectorAll('.rv').forEach((el) => {
-    if (el.getBoundingClientRect().top < innerHeight || reduceMotion) el.classList.add('in');
-    else revealObserver.observe(el);
+    if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
+    else io.observe(el);
   });
 
-  /* ── Validated Project Inquiry Form (Client-side draft handoff) ── */
+  /* ── Validated Quick Inquiry Form ── */
   const form = $('inquiry-form');
   const fErr = $('f-err');
   const fOk = $('f-ok');
-  let submitVia = 'wa';
+  let via = 'wa';
+  form.querySelectorAll('[data-via]').forEach((b) => b.addEventListener('click', () => { via = b.dataset.via; }));
 
-  form.querySelectorAll('[data-via]').forEach((btn) =>
-    btn.addEventListener('click', () => { submitVia = btn.dataset.via; })
-  );
-
-  function clearInvalid() {
+  function validate() {
     form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
-  }
-
-  function validateForm() {
-    clearInvalid();
-    if ($('f-hp').value.trim()) {
-      return { ok: false, spam: true };
-    }
+    if ($('f-hp').value.trim()) return { ok: false, spam: true };
     const name = $('f-name').value.trim();
     const email = $('f-email').value.trim();
     const desc = $('f-desc').value.trim();
-
-    if (!name) {
-      $('f-name').setAttribute('aria-invalid', 'true');
-      $('f-name').focus();
-      return { ok: false, msg: 'Please enter your name.' };
-    }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      $('f-email').setAttribute('aria-invalid', 'true');
-      $('f-email').focus();
-      return { ok: false, msg: 'Please enter a valid email address so Abhay can reply.' };
-    }
-    if (desc.length < 15) {
-      $('f-desc').setAttribute('aria-invalid', 'true');
-      $('f-desc').focus();
-      return { ok: false, msg: 'Please add a short project description (at least 15 characters).' };
-    }
+    if (!name) { $('f-name').setAttribute('aria-invalid', 'true'); $('f-name').focus(); return { ok: false, msg: 'Please enter your name.' }; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('f-email').setAttribute('aria-invalid', 'true'); $('f-email').focus(); return { ok: false, msg: 'Please enter a valid email address.' }; }
+    if (desc.length < 15) { $('f-desc').setAttribute('aria-invalid', 'true'); $('f-desc').focus(); return { ok: false, msg: 'Please add a short brief (15+ characters).' }; }
     return { ok: true };
   }
-
-  function composeMessage() {
-    const deliverables = [...form.querySelectorAll('input[name="deliv"]:checked')]
-      .map((cb) => cb.value)
-      .join(', ') || 'Not specified';
+  function compose() {
     return [
       `Hi Abhay, I'm ${$('f-name').value.trim()}.`,
       `Email: ${$('f-email').value.trim()}`,
-      $('f-brand').value.trim() ? `Brand / Channel: ${$('f-brand').value.trim()}` : null,
-      `Project type: ${$('f-type').value}`,
-      `Monthly volume: ${$('f-volume').value}`,
-      `Expected deliverables: ${deliverables}`,
-      `Budget range: ${$('f-budget').value}`,
+      `Project: ${$('f-type').value}`,
+      `Budget: ${$('f-budget').value}`,
       '',
-      `Project details:\n${$('f-desc').value.trim()}`
-    ]
-      .filter((line) => line !== null)
-      .join('\n');
+      $('f-desc').value.trim()
+    ].join('\n');
   }
-
   form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    fOk.textContent = '';
-    const check = validateForm();
-    if (!check.ok) {
-      if (check.spam) {
-        fErr.textContent = '';
-        fOk.textContent = 'Submission blocked by spam check.';
-        return;
-      }
-      fErr.textContent = check.msg;
-      return;
-    }
+    e.preventDefault(); fOk.textContent = '';
+    const v = validate();
+    if (!v.ok) { fErr.textContent = v.spam ? '' : v.msg; if (v.spam) fOk.textContent = 'Blocked by spam check.'; return; }
     fErr.textContent = '';
-    const message = composeMessage();
-    const url =
-      submitVia === 'wa'
-        ? `https://wa.me/${D.owner.whatsappNumber}?text=${encodeURIComponent(message)}`
-        : `mailto:${D.owner.email}?subject=${encodeURIComponent(`Video editing inquiry — ${$('f-name').value.trim()}`)}&body=${encodeURIComponent(message)}`;
-
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    fOk.textContent =
-      submitVia === 'wa'
-        ? 'WhatsApp opened with your brief ready to send. This static site does not store or send your form automatically.'
-        : `Your email app should open with your brief addressed to ${D.owner.email}. If not, click Copy brief and send it directly.`;
+    const m = compose();
+    const url = via === 'wa'
+      ? `https://wa.me/${D.owner.whatsappNumber}?text=${encodeURIComponent(m)}`
+      : `mailto:${D.owner.email}?subject=${encodeURIComponent(`Editing inquiry — ${$('f-name').value.trim()}`)}&body=${encodeURIComponent(m)}`;
+    const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+    fOk.textContent = via === 'wa' ? 'WhatsApp opened with your brief ready to send.' : `Email draft opened for ${D.owner.email}.`;
   });
-
   $('f-copy').addEventListener('click', async () => {
     fOk.textContent = '';
-    const check = validateForm();
-    if (!check.ok) {
-      fErr.textContent = check.spam ? '' : check.msg;
-      return;
-    }
+    const v = validate();
+    if (!v.ok) { fErr.textContent = v.spam ? '' : v.msg; return; }
     fErr.textContent = '';
-    try {
-      await navigator.clipboard.writeText(composeMessage());
-      fOk.textContent = 'Brief copied to clipboard. Paste it into WhatsApp, email, or Instagram DM.';
-    } catch {
-      fOk.textContent = 'Clipboard copy was blocked by your browser. Please use WhatsApp or email.';
-    }
+    try { await navigator.clipboard.writeText(compose()); fOk.textContent = 'Brief copied to clipboard.'; }
+    catch { fOk.textContent = 'Copy blocked — please use WhatsApp or email.'; }
   });
 })();
