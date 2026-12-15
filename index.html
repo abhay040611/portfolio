@@ -63,6 +63,28 @@ img,video{display:block;max-width:100%}
 .rv{transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .js .rv:not(.in){opacity:0;transform:translateY(18px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rv:not(.in),.js .kt:not(.on) .w{opacity:1;transform:none}.js .kt .em{transform:none}}
+/* custom interactive cursor (desktop fine pointer only) */
+.c-dot,.c-ring{display:none;position:fixed;left:0;top:0;pointer-events:none;z-index:9999;border-radius:50%;opacity:0;will-change:transform}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ html.has-cur:not(:has(dialog[open])),html.has-cur:not(:has(dialog[open])) a,html.has-cur:not(:has(dialog[open])) button,html.has-cur:not(:has(dialog[open])) summary,html.has-cur:not(:has(dialog[open])) label,html.has-cur:not(:has(dialog[open])) video,html.has-cur:not(:has(dialog[open])) [role=slider]{cursor:none}
+ html.has-cur input:not([type=checkbox]),html.has-cur textarea{cursor:text!important}
+ html.has-cur select{cursor:pointer!important}
+ .has-cur .c-dot,.has-cur .c-ring{display:grid;place-items:center}
+ .c-dot{width:8px;height:8px;background:#26C2C9;box-shadow:0 0 12px rgba(38,194,201,.9);transition:opacity .18s,background .2s,width .18s,height .18s}
+ .c-ring{width:38px;height:38px;border:1.5px solid rgba(38,194,201,.72);background:transparent;transition:opacity .2s,width .26s var(--ease),height .26s var(--ease),border-color .2s,background .2s,box-shadow .24s}
+ .c-ring .c-lbl{font-family:Montserrat,sans-serif;font-weight:800;font-size:10px;letter-spacing:.1em;color:#05161A;opacity:0;transform:scale(.8);transition:opacity .18s,transform .22s var(--ease)}
+ .c-dot.on,.c-ring.on{opacity:1}
+ .c-dot.is-light{background:#0C7075;box-shadow:0 0 10px rgba(12,112,117,.4)}
+ .c-ring.is-light{border-color:rgba(12,112,117,.75)}
+ .c-ring.is-link{width:54px;height:54px;border-color:#26C2C9;background:rgba(15,150,156,.16);box-shadow:0 0 22px rgba(15,150,156,.28)}
+ .c-ring.is-link.is-light{border-color:#0C7075;background:rgba(12,112,117,.14)}
+ .c-ring.is-media{width:76px;height:76px;border-color:#26C2C9;background:#26C2C9;box-shadow:0 0 30px rgba(15,150,156,.55)}
+ .c-ring.is-media .c-lbl{opacity:1;transform:scale(1)}
+ .c-dot.is-media,.c-dot.is-text,.c-ring.is-text{opacity:0!important}
+ .c-ring.is-down{width:30px;height:30px;background:rgba(38,194,201,.22)}
+ .c-ring.is-media.is-down{width:66px;height:66px}
+ html:has(dialog[open]) .c-dot,html:has(dialog[open]) .c-ring{opacity:0!important}
+}
 </style>
 </head>
 <body>
@@ -626,6 +648,39 @@ const onScroll=()=>{const n=$('nav');n.classList.toggle('sc',scrollY>8);const h=
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 const revealIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');revealIO.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px'});
 document.querySelectorAll('.rv').forEach(el=>{el.getBoundingClientRect().top<innerHeight?el.classList.add('in'):revealIO.observe(el)});
+
+/* custom interactive cursor */
+if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!reduce){
+ document.documentElement.classList.add('has-cur');
+ const dot=document.createElement('div'),ring=document.createElement('div'),lbl=document.createElement('span');
+ dot.className='c-dot';ring.className='c-ring';lbl.className='c-lbl';dot.setAttribute('aria-hidden','true');ring.setAttribute('aria-hidden','true');
+ ring.appendChild(lbl);document.body.append(dot,ring);
+ let tx=innerWidth/2,ty=innerHeight/2,rx=tx,ry=ty,raf=0,seen=false;
+ const draw=()=>{rx+=(tx-rx)*.17;ry+=(ty-ry)*.17;ring.style.transform=`translate3d(${rx}px,${ry}px,0) translate(-50%,-50%)`;raf=Math.abs(tx-rx)+Math.abs(ty-ry)>.12?requestAnimationFrame(draw):0};
+ const kick=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+ const setState=el=>{
+  const isText=el&&el.closest('input:not([type=checkbox]),textarea,select');
+  const isMedia=el&&el.closest('.card .open,#srVid');
+  const isLink=!isMedia&&el&&el.closest('a,button,summary,label,[role=slider]');
+  const isLight=el&&el.closest('.sand')&&!el.closest('form');
+  dot.classList.toggle('is-text',!!isText);ring.classList.toggle('is-text',!!isText);
+  dot.classList.toggle('is-media',!!isMedia);ring.classList.toggle('is-media',!!isMedia);
+  ring.classList.toggle('is-link',!!isLink);
+  dot.classList.toggle('is-light',!!isLight);ring.classList.toggle('is-light',!!isLight);
+  if(isMedia)lbl.textContent=el.closest('#srVid')?(sv.paused?'PLAY':'PAUSE'):'WATCH';
+ };
+ addEventListener('pointermove',e=>{
+  if(e.pointerType!=='mouse')return;
+  tx=e.clientX;ty=e.clientY;
+  dot.style.transform=`translate3d(${tx}px,${ty}px,0) translate(-50%,-50%)`;
+  if(!seen){seen=true;rx=tx;ry=ty;dot.classList.add('on');ring.classList.add('on')}
+  setState(e.target);kick();
+ },{passive:true});
+ document.addEventListener('pointerleave',()=>{seen=false;dot.classList.remove('on');ring.classList.remove('on')});
+ addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')ring.classList.add('is-down')},{passive:true});
+ addEventListener('pointerup',e=>{ring.classList.remove('is-down');if(seen&&e.pointerType==='mouse')setTimeout(()=>setState(document.elementFromPoint(tx,ty)),0)},{passive:true});
+ addEventListener('scroll',()=>{const el=document.elementFromPoint(tx,ty);if(seen&&el)setState(el)},{passive:true});
+}
 }
 </script>
 </body>
