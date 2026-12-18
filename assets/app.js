@@ -1,4 +1,4 @@
-/* Abhay Yadav — Compact Portfolio JS (Zero dependencies, smooth animations) */
+/* Abhay Yadav — portfolio JS (no dependencies). Content lives in assets/data.js. */
 (() => {
   'use strict';
 
@@ -6,56 +6,91 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) =>
     String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmt = (s) => (isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}` : '0:00');
+  /* One rounding rule everywhere, so card labels, case studies and players always agree. */
+  const secs = (s) => Math.round(Number(s) || 0);
+  const fmt = (s) => {
+    const r = isFinite(s) ? Math.round(s) : 0;
+    return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
+  };
+  const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const HOME_TITLE = document.title;
 
   const ICON = {
     play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>',
     pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg>',
-    sndOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg><span>Sound off</span>',
-    sndOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg><span>Sound on</span>'
+    muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M23 9l-6 6M17 9l6 6"/></svg>',
+    loud: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
   };
 
   document.documentElement.classList.add('js');
 
-  /* ── Render 3 curated work cards with stagger ── */
+  /* ── Work cards ── */
+  const specLine = (p) =>
+    p.rawVideo
+      ? `Raw ${secs(p.rawSeconds)} s → <strong>Final ${secs(p.finalSeconds)} s</strong>`
+      : `<strong>Final ${secs(p.finalSeconds)} s</strong>`;
+
   $('work-grid').innerHTML = D.projects
     .map(
       (p, i) => `
-      <article class="proj-card rv" style="--st:${i * 90}ms" data-id="${p.id}">
-        <button class="proj-open" type="button" data-open="${p.id}" aria-label="Compare before and after: ${esc(p.title)}">
+      <article class="proj-card rv" style="--st:${(i % 3) * 90}ms" data-id="${esc(p.id)}">
+        <button class="proj-open" type="button" data-open="${esc(p.id)}" aria-label="Play before and after: ${esc(p.title)}">
+          ${p.rawVideo ? `
           <span class="proj-before-bar">
-            <img src="${p.rawPoster}" alt="Raw landscape frame for ${esc(p.title)}" width="640" height="360" loading="lazy">
+            <img src="${esc(p.rawPoster)}" alt="" width="640" height="360" loading="lazy" decoding="async">
             <span class="proj-before-info">
               <span class="badge">Before</span>
-              <span class="tnum">Raw · ${p.rawFileSeconds} s</span>
+              <span class="tnum">Raw · ${secs(p.rawSeconds)} s</span>
             </span>
             <span class="proj-play-icon">${ICON.play}</span>
-          </span>
+          </span>` : ''}
           <span class="proj-poster">
-            <img src="${p.finalPoster}" alt="Final vertical reel frame for ${esc(p.title)}" width="540" height="960" loading="lazy">
-            <span class="badge badge-after">After</span>
+            <img src="${esc(p.finalPoster)}" alt="Final vertical reel frame: ${esc(p.title)}" width="540" height="960" loading="lazy" decoding="async">
+            <span class="badge badge-after">After · ${secs(p.finalSeconds)} s</span>
+            <span class="proj-tap" aria-hidden="true">${ICON.play}</span>
           </span>
         </button>
         <div class="proj-body">
           <div class="proj-meta-top">
-            <span class="tnum">${p.num} · ${esc(p.category)}</span>
-            <span class="badge">Demo</span>
+            <span class="tnum">${esc(p.id)} · ${esc(p.category)}</span>
+            <span class="badge badge-demo">${esc(p.projectType.replace(/ project$/i, ''))}</span>
           </div>
           <h3>${esc(p.title)}</h3>
-          <p class="proj-specs tnum">${p.selectedSeconds} s → <strong>${p.finalSeconds} s reel</strong></p>
+          <p class="proj-style">${esc(p.style)}</p>
+          <p class="proj-specs tnum">${specLine(p)}</p>
           <div class="proj-actions">
-            <button class="btn btn-primary btn-sm" type="button" data-open="${p.id}">Before / after</button>
-            <a class="btn btn-sm" href="#case-${p.id}">Case study</a>
+            <button class="btn btn-primary btn-sm" type="button" data-open="${esc(p.id)}">${p.rawVideo ? 'Before / after' : 'Play'}</button>
+            <a class="btn btn-sm" href="#case-${esc(p.id)}">Case study</a>
           </div>
         </div>
       </article>`
     )
     .join('');
 
-  /* Hover muted video preview on desktop cards */
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  /* ── Empty slots for styles that have no sample yet ── */
+  const filled = new Set(D.projects.map((p) => p.style));
+  const missing = (D.styles || []).filter((s) => !filled.has(s.name));
+  if (missing.length) {
+    $('slot-grid').innerHTML = missing
+      .map(
+        (s) => `
+        <div class="slot-card">
+          <span class="slot-icon" aria-hidden="true">${ICON.play}</span>
+          <strong>${esc(s.name)}</strong>
+          <span class="slot-hint">${esc(s.hint)}</span>
+          <span class="ph">[EDIT: add video]</span>
+        </div>`
+      )
+      .join('');
+  } else {
+    $('slots-wrap').hidden = true;
+  }
+
+  /* Hover = muted preview on desktop. On touch screens a tap opens the before/after player. */
+  if (canHover) {
     document.querySelectorAll('.proj-card').forEach((card) => {
+      const p = D.projects.find((x) => x.id === card.dataset.id);
       let vid = null;
       let timer = null;
       const stop = () => {
@@ -64,6 +99,8 @@
           const old = vid;
           vid = null;
           old.pause();
+          old.removeAttribute('src');
+          old.load();
           old.remove();
         }
       };
@@ -72,11 +109,12 @@
           if (dlg.open || document.body.classList.contains('case-open')) return;
           const nv = document.createElement('video');
           nv.className = 'pvvid';
-          nv.src = `media/after_${card.dataset.id}.mp4`;
+          nv.src = p.finalVideo;
           nv.muted = true;
           nv.loop = true;
           nv.playsInline = true;
           nv.preload = 'auto';
+          nv.setAttribute('aria-hidden', 'true');
           vid = nv;
           nv.addEventListener('canplay', () => { if (vid === nv) nv.classList.add('on'); }, { once: true });
           card.querySelector('.proj-poster').appendChild(nv);
@@ -88,15 +126,15 @@
     });
   }
 
-  /* ── Synchronized Before / After pair player ── */
+  /* ── Synchronised before / after player ── */
   const players = [];
   function createPairPlayer(host) {
     host.innerHTML = `
       <div class="pair-grid">
-        <div>
+        <div class="pv-raw">
           <div class="pv-head"><span class="badge">Before</span><span class="js-raw-label"></span></div>
           <div class="pv-box pv-box-raw"><video playsinline preload="none" loop aria-label="Before: raw footage"></video></div>
-          <ul class="pv-tags"><li>16:9 landscape</li><li>No captions</li><li>Original pacing</li></ul>
+          <ul class="pv-tags js-raw-tags"></ul>
         </div>
         <div class="pv-fin">
           <div class="pv-head"><span class="badge badge-after">After</span><span class="js-fin-label"></span></div>
@@ -106,16 +144,16 @@
       </div>
       <div class="pbar">
         <button class="btn btn-primary btn-sm js-play" type="button">${ICON.play}<span>Play both</span></button>
-        <button class="btn btn-sm js-reset" type="button" aria-label="Restart both">${ICON.reset}</button>
+        <button class="btn btn-sm js-reset" type="button" aria-label="Restart">${ICON.reset}</button>
         <span class="pbar-sp"></span>
-        <span class="seg" role="group" aria-label="Audio source">
+        <span class="seg js-seg" role="group" aria-label="Audio source">
           <button type="button" data-audio="raw" aria-pressed="false">Hear before</button>
           <button type="button" data-audio="fin" aria-pressed="true">Hear after</button>
           <button type="button" data-audio="off" aria-pressed="false">Mute</button>
         </span>
       </div>
       <div class="prog-row">
-        <div class="prog-item"><span class="seek-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuenow="0" aria-label="Seek raw footage"><i></i></span><span class="tnum js-time">Before 0:00 / 0:00</span></div>
+        <div class="prog-item prog-raw"><span class="seek-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuenow="0" aria-label="Seek raw footage"><i></i></span><span class="tnum js-time">Before 0:00 / 0:00</span></div>
         <div class="prog-item"><span class="seek-bar" role="slider" tabindex="0" aria-valuemin="0" aria-valuenow="0" aria-label="Seek final reel"><i></i></span><span class="tnum js-time">After 0:00 / 0:00</span></div>
       </div>`;
 
@@ -124,7 +162,8 @@
     const sliders = host.querySelectorAll('.seek-bar');
     const fills = host.querySelectorAll('.seek-bar i');
     const times = host.querySelectorAll('.js-time');
-    const state = { vr, vf, audio: 'fin', playing: false };
+    const state = { vr, vf, audio: 'fin', playing: false, hasRaw: true };
+    const active = () => (state.hasRaw ? [vr, vf] : [vf]);
 
     const applyAudio = () => {
       vr.muted = state.audio !== 'raw';
@@ -133,8 +172,9 @@
         b.setAttribute('aria-pressed', String(b.dataset.audio === state.audio))
       );
     };
+    const playLabel = () => (state.hasRaw ? 'Play both' : 'Play');
     const syncBtn = () => {
-      playBtn.innerHTML = state.playing ? `${ICON.pause}<span>Pause</span>` : `${ICON.play}<span>Play both</span>`;
+      playBtn.innerHTML = state.playing ? `${ICON.pause}<span>Pause</span>` : `${ICON.play}<span>${playLabel()}</span>`;
     };
     state.pause = () => { vr.pause(); vf.pause(); state.playing = false; syncBtn(); };
     state.play = async () => {
@@ -143,12 +183,12 @@
       applyAudio();
       state.playing = true;
       syncBtn();
-      try { await Promise.all([vr.play(), vf.play()]); }
+      try { await Promise.all(active().map((v) => v.play())); }
       catch {
         if (!state.playing) return;
         state.audio = 'off';
         applyAudio();
-        try { await Promise.all([vr.play(), vf.play()]); }
+        try { await Promise.all(active().map((v) => v.play())); }
         catch { state.playing = false; syncBtn(); }
       }
     };
@@ -166,43 +206,66 @@
         times[idx].textContent = `${label} ${fmt(video.currentTime)} / ${fmt(dur)}`;
         sliders[idx].setAttribute('aria-valuemax', String(Math.round(dur)));
         sliders[idx].setAttribute('aria-valuenow', String(Math.round(video.currentTime)));
+        sliders[idx].setAttribute('aria-valuetext', `${fmt(video.currentTime)} of ${fmt(dur)}`);
       };
       video.addEventListener('timeupdate', update);
-      video.addEventListener('loadedmetadata', update);
+      video.addEventListener('loadedmetadata', () => {
+        update();
+        /* Guard: warn in the console if a label in data.js doesn't match the real file. */
+        const p = state.current;
+        const want = p && (idx ? p.finalSeconds : p.rawSeconds);
+        if (want && Math.abs(video.duration - want) > 0.6) {
+          console.warn(`[portfolio] ${p.id} ${label.toLowerCase()} label says ${want}s but file is ${video.duration.toFixed(1)}s`);
+        }
+      });
       video.addEventListener('error', () => {
         const box = video.parentNode;
         if (video.getAttribute('src') && !box.querySelector('.pv-msg')) {
           box.insertAdjacentHTML('beforeend', '<p class="pv-msg">Video could not load. Please refresh.</p>');
         }
       });
+      const seekTo = (t) => { video.currentTime = Math.max(0, Math.min(video.duration, t)); update(); };
       sliders[idx].addEventListener('click', (e) => {
         if (!video.duration) return;
         const r = e.currentTarget.getBoundingClientRect();
-        video.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * video.duration;
-        update();
+        seekTo(((e.clientX - r.left) / r.width) * video.duration);
       });
       sliders[idx].addEventListener('keydown', (e) => {
         if (!video.duration) return;
-        if (e.key === 'ArrowRight') { e.preventDefault(); video.currentTime = Math.min(video.duration, video.currentTime + 3); update(); }
-        if (e.key === 'ArrowLeft') { e.preventDefault(); video.currentTime = Math.max(0, video.currentTime - 3); update(); }
+        if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(video.currentTime + 3); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(video.currentTime - 3); }
       });
     });
 
     state.load = (p) => {
       state.pause();
+      state.current = p;
+      state.hasRaw = Boolean(p.rawVideo);
+      host.classList.toggle('no-raw', !state.hasRaw);
       host.querySelectorAll('.pv-msg').forEach((n) => n.remove());
-      vr.poster = p.rawPoster;
+      if (!state.hasRaw && state.audio === 'raw') state.audio = 'fin';
       vf.poster = p.finalPoster;
-      vr.preload = vf.preload = 'metadata';
-      vr.src = p.rawVideo;
+      vf.preload = 'metadata';
       vf.src = p.finalVideo;
-      host.querySelector('.js-raw-label').textContent = `Raw source · ${p.rawFileSeconds} s`;
-      host.querySelector('.js-fin-label').textContent = `Final 9:16 · ${p.finalSeconds} s`;
-      host.querySelector('.js-fin-tags').innerHTML = [p.styleLabel, 'Hinglish captions', '−14 LUFS']
-        .map((t) => `<li>${esc(t)}</li>`).join('');
+      if (state.hasRaw) {
+        vr.poster = p.rawPoster;
+        vr.preload = 'metadata';
+        vr.src = p.rawVideo;
+        host.querySelector('.pv-box-raw').style.aspectRatio = p.rawAspect || '16 / 9';
+        host.querySelector('.js-raw-label').textContent = `Raw · ${secs(p.rawSeconds)} s`;
+        host.querySelector('.js-raw-tags').innerHTML = [p.rawFormat || 'Raw footage', 'No captions', 'Original pacing']
+          .map((t) => `<li>${esc(t)}</li>`).join('');
+      } else {
+        vr.removeAttribute('src');
+        vr.removeAttribute('poster');
+      }
+      host.querySelector('.js-fin-label').textContent = `Final 9:16 · ${secs(p.finalSeconds)} s`;
+      host.querySelector('.js-fin-tags').innerHTML = [p.styleLabel, p.loudness ? `${p.loudness} (measured)` : null]
+        .filter(Boolean).map((t) => `<li>${esc(t)}</li>`).join('');
       fills.forEach((f) => { f.style.width = '0%'; });
-      times[0].textContent = 'Before 0:00 / 0:00';
-      times[1].textContent = 'After 0:00 / 0:00';
+      times[0].textContent = `Before 0:00 / ${fmt(p.rawSeconds)}`;
+      times[1].textContent = `After 0:00 / ${fmt(p.finalSeconds)}`;
+      syncBtn();
     };
 
     applyAudio();
@@ -216,12 +279,13 @@
   const srSound = $('sr-sound');
   let srUserPaused = false;
 
+  const setSoundBtn = () => {
+    srSound.innerHTML = srVid.muted
+      ? `${ICON.muted}<span>Turn sound on</span>`
+      : `${ICON.loud}<span>Turn sound off</span>`;
+  };
   function muteShowreel() {
-    if (srVid && !srVid.muted) {
-      srVid.muted = true;
-      srSound.innerHTML = ICON.sndOff;
-      srSound.setAttribute('aria-pressed', 'false');
-    }
+    if (srVid && !srVid.muted) { srVid.muted = true; setSoundBtn(); }
   }
   if (srVid) {
     new IntersectionObserver((entries) => {
@@ -237,13 +301,17 @@
     });
     srSound.addEventListener('click', () => {
       srVid.muted = !srVid.muted;
-      srSound.innerHTML = srVid.muted ? ICON.sndOff : ICON.sndOn;
-      srSound.setAttribute('aria-pressed', String(!srVid.muted));
-      if (!srVid.muted) { srUserPaused = false; srFrame.classList.remove('is-paused'); players.forEach((p) => { if (p.playing) p.pause(); }); srVid.play().catch(() => {}); }
+      setSoundBtn();
+      if (!srVid.muted) {
+        srUserPaused = false;
+        srFrame.classList.remove('is-paused');
+        players.forEach((p) => { if (p.playing) p.pause(); });
+        srVid.play().catch(() => {});
+      }
     });
   }
 
-  /* ── Comparison Modal ── */
+  /* ── Before / after dialog ── */
   const dlg = $('dlg');
   const dlgPair = createPairPlayer($('dlg-pair'));
   let activeDlgId = null;
@@ -253,7 +321,7 @@
     if (!p) return;
     activeDlgId = p.id;
     dlgPair.load(p);
-    $('dlg-meta').textContent = `${p.num} · ${p.category} · ${p.projectType}`;
+    $('dlg-meta').textContent = `${p.id} · ${p.category} · ${p.projectType}`;
     $('dlg-title').textContent = p.title;
     $('dlg-case').href = `#case-${p.id}`;
     if (!dlg.open) { if (srVid) srVid.pause(); dlg.showModal(); }
@@ -268,7 +336,10 @@
   $('dlg-next').addEventListener('click', () => stepDialog(1));
   $('dlg-case').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => dlgPair.pause());
+  dlg.addEventListener('close', () => {
+    dlgPair.pause();
+    if (srVid && !srUserPaused && !document.body.classList.contains('case-open')) srVid.play().catch(() => {});
+  });
   dlg.addEventListener('keydown', (e) => {
     if (e.target.closest('video, [role="slider"]')) return;
     if (e.key === 'ArrowRight') stepDialog(1);
@@ -277,70 +348,104 @@
       e.preventDefault();
       dlgPair.playing ? dlgPair.pause() : dlgPair.play();
     }
-    if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if ((e.key === 'm' || e.key === 'M') && !e.ctrlKey && !e.metaKey && !e.altKey && dlgPair.hasRaw) {
       dlg.querySelector(`[data-audio="${dlgPair.audio === 'fin' ? 'raw' : 'fin'}"]`)?.click();
     }
   });
 
-  /* ── Case Study Router ── */
+  /* ── Case studies: #case-01, #case-02, #case-03 … ── */
+  /* Old links that were shared before the IDs were fixed keep working. */
+  const LEGACY = { '00': '02' };
   const casePair = createPairPlayer($('case-pair'));
+
   function renderCaseStats(p) {
-    const shortenPct = Math.round((1 - p.finalSeconds / p.selectedSeconds) * 100);
-    const kpis = p.layoutMix
-      ? [[`−${shortenPct}%`, 'Shorter than selected clip'], [`${p.maxStaticGap} s`, 'Max static gap'], [`${p.truePeak} dBTP`, 'True peak'], ['−14 LUFS', 'Loudness target']]
-      : [[`${p.finalSeconds} s`, 'Reference-style reel'], ['9:16', 'Split editorial stage'], ['1080×1920', 'Delivery format'], ['−14 LUFS', 'Loudness target']];
+    const raw = secs(p.rawSeconds);
+    const fin = secs(p.finalSeconds);
+    const pct = raw ? Math.round((1 - p.finalSeconds / p.rawSeconds) * 100) : 0;
+    const kpis = [];
+    if (p.rawVideo) kpis.push([`${raw} s → ${fin} s`, 'Raw clip → final reel']);
+    else kpis.push([`${fin} s`, 'Final reel']);
+    if (p.rawVideo) kpis.push(pct >= 3 ? [`−${pct}%`, 'Shorter than the raw clip'] : ['Same length', 'Design-led edit, not a trim']);
+    if (p.loudness) kpis.push([p.loudness, 'Measured loudness']);
+    if (p.truePeak) kpis.push([p.truePeak, 'Measured true peak']);
     const mix = p.layoutMix
-      ? `<div class="mix-box"><div class="mix-head"><strong>Three-layout time split</strong><span>Visual change pacing</span></div><div class="mix-bar">${p.layoutMix.map((v) => `<i style="flex:${v}"></i>`).join('')}</div><div class="mix-leg"><span><u style="background:var(--ink)"></u>Layout 1 · ${p.layoutMix[0]}%</span><span><u style="background:var(--accent)"></u>Layout 2 · ${p.layoutMix[1]}%</span><span><u style="background:#3E5961"></u>Layout 3 · ${p.layoutMix[2]}%</span></div></div>`
+      ? `<div class="mix-box"><div class="mix-head"><strong>Time spent in each layout</strong><span>Share of the final reel</span></div><div class="mix-bar">${p.layoutMix.map((v) => `<i style="flex:${v}"></i>`).join('')}</div><div class="mix-leg"><span><u style="background:var(--ink)"></u>Layout 1 · ${p.layoutMix[0]}%</span><span><u style="background:var(--accent)"></u>Layout 2 · ${p.layoutMix[1]}%</span><span><u style="background:#5A7A83"></u>Layout 3 · ${p.layoutMix[2]}%</span></div></div>`
       : '';
     return `<div class="case-kpis">${kpis.map(([v, l], i) => `<div class="kpi-card" style="animation-delay:${i * 70}ms"><strong class="tnum">${esc(v)}</strong><span>${esc(l)}</span></div>`).join('')}</div>${mix}`;
   }
   function renderCaseSections(p) {
     const li = (a) => `<ul class="check-list">${a.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
     const sec = (h, b) => `<section class="case-sec"><h3>${esc(h)}</h3>${b}</section>`;
+    const source = p.sourceStart
+      ? `${esc(D.sourceEpisode)} The moment starts around <span class="tnum">${esc(p.sourceStart)}</span>. Raw clip: <span class="tnum">${secs(p.rawSeconds)} s</span> → final reel: <span class="tnum">${secs(p.finalSeconds)} s</span>.`
+      : `Raw clip: <span class="tnum">${secs(p.rawSeconds)} s</span> → final reel: <span class="tnum">${secs(p.finalSeconds)} s</span>.`;
     return [
       sec('Overview', `<p><strong>${esc(p.projectType)}.</strong> ${esc(p.summary)}</p>`),
-      sec('Source footage', `<p>${esc(D.sourceEpisode)} Stretch: <span class="tnum">${esc(p.sourceRange)}</span> (${p.selectedSeconds} s moment, ${p.rawFileSeconds} s raw file).</p>`),
+      sec('Goal', `<p>${esc(p.objective)}</p>`),
+      sec('Source footage', `<p>${source}</p>`),
       sec('My contribution', li(p.contribution)),
       sec('Editing breakdown', li(p.breakdown)),
       sec('Tools', `<div class="case-tools">${p.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</div>`)
     ].join('');
   }
-  function handleRoute() {
-    const match = location.hash.match(/^#case-(\d\d)$/);
+  function handleRoute(isFirst = false) {
+    const match = location.hash.match(/^#case-([\w-]+)$/);
+    if (match && LEGACY[match[1]]) {
+      history.replaceState(null, '', `#case-${LEGACY[match[1]]}`);
+      return handleRoute(isFirst);
+    }
     if (match) {
       const p = D.projects.find((x) => x.id === match[1]);
-      if (!p) { location.hash = '#work'; return; }
+      if (!p) { history.replaceState(null, '', '#work'); return handleRoute(isFirst); }
       if (dlg.open) dlg.close();
       players.forEach((pl) => { if (pl.playing) pl.pause(); });
       if (srVid) srVid.pause();
       document.body.classList.add('case-open');
-      $('case-kicker').textContent = `Case study · ${p.num} · ${p.category} · ${p.projectType}`;
+      $('case-kicker').textContent = `Case study · ${p.id} · ${p.category} · ${p.projectType}`;
       $('case-title').textContent = p.title;
       $('case-hook').textContent = p.hook;
+      $('case-share-ok').textContent = '';
       $('case-stats').innerHTML = renderCaseStats(p);
       $('case-sections').innerHTML = renderCaseSections(p);
       casePair.load(p);
       const i = D.projects.indexOf(p);
       $('case-prev').href = `#case-${D.projects[(i - 1 + D.projects.length) % D.projects.length].id}`;
       $('case-next').href = `#case-${D.projects[(i + 1) % D.projects.length].id}`;
-      document.title = `${p.title} · Abhay Yadav`;
+      document.title = `${p.title} · Case study · Abhay Yadav`;
       scrollTo(0, 0);
       $('case-title').focus({ preventScroll: true });
       updateScrollUI();
     } else if (document.body.classList.contains('case-open')) {
       document.body.classList.remove('case-open');
       casePair.pause();
-      document.title = 'Abhay Yadav · Video Editor, Motion Graphics & AI Workflows';
+      document.title = HOME_TITLE;
       let t = null;
       try { t = location.hash ? document.querySelector(location.hash) : null; } catch {}
       if (t) t.scrollIntoView();
       updateScrollUI();
+    } else if (isFirst && location.hash) {
+      /* Direct link to a section (e.g. shared …/portfolio/#packages): make sure we land on it
+         after the work cards have been rendered and the layout has settled. */
+      let t = null;
+      try { t = document.querySelector(location.hash); } catch {}
+      if (t) requestAnimationFrame(() => t.scrollIntoView());
     }
   }
-  addEventListener('hashchange', handleRoute);
-  handleRoute();
 
-  /* ── Mobile Drawer ── */
+  $('case-share').addEventListener('click', async () => {
+    const url = `${D.owner.siteUrl}${location.hash}`;
+    const ok = $('case-share-ok');
+    try {
+      if (navigator.share && !canHover) { await navigator.share({ title: document.title, url }); return; }
+      await navigator.clipboard.writeText(url);
+      ok.textContent = `Link copied: ${url}`;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      ok.textContent = `Copy this link: ${url}`;
+    }
+  });
+
+  /* ── Mobile drawer ── */
   const menuBtn = $('menu-btn');
   const drawer = $('mobile-drawer');
   const setDrawer = (open) => {
@@ -352,16 +457,17 @@
   drawer.addEventListener('click', (e) => { if (e.target.closest('a')) setDrawer(false); });
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && !drawer.hidden) { setDrawer(false); menuBtn.focus(); } });
 
-  /* ── Scroll Progress, Active Nav & Portrait Parallax ── */
+  /* ── Scroll progress, active nav, portrait parallax ── */
   const nav = $('site-nav');
   const navLinks = [...document.querySelectorAll('.nav-links a')];
   const spyTargets = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function updateScrollUI() {
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     nav.style.setProperty('--sp', maxScroll > 0 ? String(Math.min(1, scrollY / maxScroll)) : '0');
     const abImg = document.querySelector('#about .portrait img');
-    if (abImg && !document.body.classList.contains('case-open')) {
+    if (abImg && !reduceMotion && !document.body.classList.contains('case-open')) {
       const r = abImg.parentNode.getBoundingClientRect();
       abImg.style.setProperty('--py', `${Math.max(-16, Math.min(16, (innerHeight / 2 - (r.top + r.height / 2)) * 0.045)).toFixed(1)}px`);
     }
@@ -375,20 +481,23 @@
     });
   }
   addEventListener('scroll', updateScrollUI, { passive: true });
-  updateScrollUI();
 
-  /* ── Scroll Reveal Observer ── */
+  /* ── Scroll reveal ── */
   const io = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
     });
   }, { rootMargin: '0px 0px -6% 0px' });
   document.querySelectorAll('.rv').forEach((el) => {
-    if (el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
+    if (reduceMotion || el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
     else io.observe(el);
   });
 
-  /* ── Validated Quick Inquiry Form ── */
+  addEventListener('hashchange', () => handleRoute(false));
+  handleRoute(true);
+  updateScrollUI();
+
+  /* ── Quick inquiry form ── */
   const form = $('inquiry-form');
   const fErr = $('f-err');
   const fOk = $('f-ok');
@@ -411,7 +520,7 @@
       `Hi Abhay, I'm ${$('f-name').value.trim()}.`,
       `Email: ${$('f-email').value.trim()}`,
       `Project: ${$('f-type').value}`,
-      `Budget: ${$('f-budget').value}`,
+      `Package: ${$('f-budget').value}`,
       '',
       $('f-desc').value.trim()
     ].join('\n');
@@ -434,6 +543,6 @@
     if (!v.ok) { fErr.textContent = v.spam ? '' : v.msg; return; }
     fErr.textContent = '';
     try { await navigator.clipboard.writeText(compose()); fOk.textContent = 'Brief copied to clipboard.'; }
-    catch { fOk.textContent = 'Copy blocked — please use WhatsApp or email.'; }
+    catch { fOk.textContent = 'Copy blocked. Please use WhatsApp or email.'; }
   });
 })();
