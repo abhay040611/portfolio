@@ -365,7 +365,7 @@
     const kpis = [];
     if (p.rawVideo) kpis.push([`${raw} s → ${fin} s`, 'Raw clip → final reel']);
     else kpis.push([`${fin} s`, 'Final reel']);
-    if (p.rawVideo) kpis.push(pct >= 3 ? [`−${pct}%`, 'Shorter than the raw clip'] : ['Same length', 'Design-led edit, not a trim']);
+    if (p.rawVideo) kpis.push(pct >= 5 ? [`−${pct}%`, 'Shorter than the raw clip'] : ['About the same length', 'Design-led edit, not a trim']);
     if (p.loudness) kpis.push([p.loudness, 'Measured loudness']);
     if (p.truePeak) kpis.push([p.truePeak, 'Measured true peak']);
     const mix = p.layoutMix
@@ -385,7 +385,7 @@
       sec('Source footage', `<p>${source}</p>`),
       sec('My contribution', li(p.contribution)),
       sec('Editing breakdown', li(p.breakdown)),
-      sec('Tools', `<div class="case-tools">${p.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</div>`)
+      sec('Tools', `<div class="case-tools">${p.tools.map((t) => `<span${/^\[EDIT/.test(t) ? ' class="ph"' : ''}>${esc(t)}</span>`).join('')}</div>`)
     ].join('');
   }
   function handleRoute(isFirst = false) {

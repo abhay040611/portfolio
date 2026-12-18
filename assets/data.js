@@ -140,6 +140,42 @@ window.PORTFOLIO_DATA = {
         'Ends on a tight full-frame punch-in for the spoken conclusion'
       ],
       tools: ['Premiere Pro', 'After Effects', 'DaVinci Resolve', 'FFmpeg']
+    },
+    {
+      id: '04',
+      style: 'Hinglish-caption reel',
+      title: 'Same clip, bolder cut',
+      category: 'Motion graphics',
+      projectType: 'Demo project',
+      styleLabel: 'Dark red motion stage',
+      hook: '"Most editors think client is always right."',
+      sourceStart: '42:45',
+      rawSeconds: 24.0,   /* media/before_00.mp4 (same raw moment as demo 02) */
+      finalSeconds: 24.9, /* media/redcut_final.mp4 */
+      rawFormat: 'Speaker crop',
+      rawAspect: '640 / 518',
+      rawVideo: 'media/before_00.mp4',
+      rawPoster: 'media/before_00.jpg',
+      finalVideo: 'media/redcut_final.mp4',
+      finalPoster: 'media/redcut_final.jpg',
+      layoutMix: null,
+      loudness: '−14.0 LUFS',
+      truePeak: '−0.2 dBTP',
+      summary: 'The same raw moment as demo 02, edited in a second style: a dark red stage, Hinglish captions with red power words, and a new motion card on almost every idea. Shows how one clip can be packaged two different ways.',
+      objective: 'Give the "client is not always right" idea a bolder, faster look, with graphics that explain each point as it is spoken.',
+      contribution: [
+        'Opened on an "ALWAYS RIGHT?" hook title over the speaker frame',
+        'Word-highlighted Hinglish captions with red emphasis words',
+        'Built motion cards: client chat with a 10× revisions tag, "Same look?" tools card, edit-timeline "Cut – why?" card',
+        'Final 9:16 export at 1080×1920, 30 fps with a −14 LUFS mix'
+      ],
+      breakdown: [
+        'A red-framed speaker window sits in the same place all through, so the graphics change around it',
+        'Niche target card (Audience / Content / Edit style) lands on "ye tumhara niche hai"',
+        '"This type of edit" checklist: bold captions, punch-in zooms, B-roll + SFX, motion graphics',
+        'Engagement bar chart builds on "that will bring engagement", then closes on "Client is NOT always right"'
+      ],
+      tools: ['[EDIT: tools used]']
     }
   ]
 };
