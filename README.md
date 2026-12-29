@@ -10,9 +10,11 @@ Plain static site, no build step. GitHub Pages serves the `main` branch.
 | Packages, prices, FAQ, testimonials, all other text | `index.html` |
 | Colours, layout | `assets/styles.css` |
 
-## Placeholders
-Search `index.html` for `[EDIT:` and replace each one with real info.
-To hide the "Results & testimonials" section until you have real proof, add `hidden` to `<section id="results" …>`.
+## Episode timeline
+Every project in `assets/data.js` with a `sourceStart` appears on the timeline. `featured: true` also gives it a large card.
+
+## Worth adding when decided
+Delivery time, number of revisions, payment method, and approved client testimonials (see the comments in `index.html`).
 
 ## Case-study links
-`#case-01`, `#case-02`, `#case-03` (new samples get `#case-<id>` automatically). Old `#case-00` links redirect to `#case-02`.
+`#case-01` to `#case-09` (new samples get `#case-<id>` automatically). Old `#case-00` links redirect to `#case-02`.

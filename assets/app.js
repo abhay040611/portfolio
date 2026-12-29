@@ -13,6 +13,7 @@
     return `${Math.floor(r / 60)}:${String(r % 60).padStart(2, '0')}`;
   };
   const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HOME_TITLE = document.title;
 
   const ICON = {
@@ -25,71 +26,80 @@
 
   document.documentElement.classList.add('js');
 
-  /* ── Work cards ── */
-  const specLine = (p) =>
-    p.rawVideo
-      ? `Raw ${secs(p.rawSeconds)} s → <strong>Final ${secs(p.finalSeconds)} s</strong>`
-      : `<strong>Final ${secs(p.finalSeconds)} s</strong>`;
+  /* ── Length bars: raw vs final on one scale ── */
+  const LONGEST = Math.max(...D.projects.map((p) => p.rawSeconds || p.finalSeconds));
+  const bars = (p) => `
+    <span class="len" aria-label="Raw ${secs(p.rawSeconds)} seconds, final ${secs(p.finalSeconds)} seconds">
+      <span class="len-raw" style="width:${(p.rawSeconds / LONGEST) * 100}%"></span><b class="tnum">${secs(p.rawSeconds)} s raw</b>
+      <span class="len-fin" style="width:${(p.finalSeconds / LONGEST) * 100}%"></span><b class="tnum">${secs(p.finalSeconds)} s final</b>
+    </span>`;
 
-  $('work-grid').innerHTML = D.projects
+  /* ── Episode timeline: where each reel was cut from ── */
+  const toSec = (t) => t.split(':').reduce((n, x) => n * 60 + Number(x), 0);
+  const EP = D.episodeMinutes * 60;
+  const moments = D.projects
+    .filter((p) => p.sourceStart && p.onTimeline !== false)
+    .sort((x, y) => toSec(x.sourceStart) - toSec(y.sourceStart));
+  $('ep-bar').innerHTML = moments
+    .map((p) => `<i data-m="${esc(p.id)}" style="left:${(toSec(p.sourceStart) / EP) * 100}%;width:${(p.rawSeconds / EP) * 100}%"></i>`)
+    .join('');
+  $('ep-reels').innerHTML = moments
     .map(
-      (p, i) => `
-      <article class="proj-card rv" style="--st:${(i % 3) * 90}ms" data-id="${esc(p.id)}">
+      (p) => `
+      <button type="button" class="ep-reel" data-open="${esc(p.id)}" data-id="${esc(p.id)}" aria-label="Play before and after: ${esc(p.title)}, from ${esc(p.sourceStart)} in the episode">
+        <span class="proj-poster"><img src="${esc(p.finalPoster)}" alt="" width="540" height="960" decoding="async"></span>
+        <b class="tnum">${esc(p.sourceStart)}</b>
+        <span class="ep-name">${esc(p.title)}</span>
+      </button>`
+    )
+    .join('');
+  const wires = $('ep-wires');
+  function drawWires() {
+    const box = wires.getBoundingClientRect();
+    if (!box.width || !box.height) return;
+    wires.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+    wires.innerHTML = [...document.querySelectorAll('.ep-reel')]
+      .map((el) => {
+        const r = el.getBoundingClientRect();
+        const p = moments.find((m) => m.id === el.dataset.id);
+        const x1 = ((toSec(p.sourceStart) + p.rawSeconds / 2) / EP) * box.width;
+        const x2 = r.left - box.left + r.width / 2;
+        const h = box.height;
+        return `<path data-m="${esc(p.id)}" d="M${x1} 0C${x1} ${h * 0.6} ${x2} ${h * 0.4} ${x2} ${h}"/>`;
+      })
+      .join('');
+  }
+  new ResizeObserver(drawWires).observe(wires);
+  document.querySelectorAll('.ep-reel').forEach((el) => {
+    const set = (on) => document.querySelectorAll(`[data-m="${el.dataset.id}"]`).forEach((n) => n.classList.toggle('on', on));
+    ['mouseenter', 'focus'].forEach((e) => el.addEventListener(e, () => set(true)));
+    ['mouseleave', 'blur'].forEach((e) => el.addEventListener(e, () => set(false)));
+  });
+
+  /* ── Featured cards ── */
+  $('work-grid').innerHTML = D.projects
+    .filter((p) => p.featured)
+    .map(
+      (p) => `
+      <article class="proj-card" data-id="${esc(p.id)}">
         <button class="proj-open" type="button" data-open="${esc(p.id)}" aria-label="Play before and after: ${esc(p.title)}">
-          ${p.rawVideo ? `
-          <span class="proj-before-bar">
-            <img src="${esc(p.rawPoster)}" alt="" width="640" height="360" loading="lazy" decoding="async">
-            <span class="proj-before-info">
-              <span class="badge">Before</span>
-              <span class="tnum">Raw · ${secs(p.rawSeconds)} s</span>
-            </span>
-            <span class="proj-play-icon">${ICON.play}</span>
-          </span>` : ''}
-          <span class="proj-poster">
-            <img src="${esc(p.finalPoster)}" alt="Final vertical reel frame: ${esc(p.title)}" width="540" height="960" loading="lazy" decoding="async">
-            <span class="badge badge-after">After · ${secs(p.finalSeconds)} s</span>
-            <span class="proj-tap" aria-hidden="true">${ICON.play}</span>
-          </span>
+          ${p.rawVideo ? `<img class="proj-raw" src="${esc(p.rawPoster)}" alt="" loading="lazy" decoding="async">` : ''}
+          <span class="proj-poster"><img src="${esc(p.finalPoster)}" alt="Frame from the finished reel: ${esc(p.title)}" width="540" height="960" loading="lazy" decoding="async"></span>
+          <span class="proj-play">${ICON.play}</span>
         </button>
         <div class="proj-body">
-          <div class="proj-meta-top">
-            <span class="tnum">${esc(p.id)} · ${esc(p.category)}</span>
-            <span class="badge badge-demo">${esc(p.projectType.replace(/ project$/i, ''))}</span>
-          </div>
           <h3>${esc(p.title)}</h3>
-          <p class="proj-style">${esc(p.style)}</p>
-          <p class="proj-specs tnum">${specLine(p)}</p>
-          <div class="proj-actions">
-            <button class="btn btn-primary btn-sm" type="button" data-open="${esc(p.id)}">${p.rawVideo ? 'Before / after' : 'Play'}</button>
-            <a class="btn btn-sm" href="#case-${esc(p.id)}">Case study</a>
-          </div>
+          <p>${esc(p.summary)}</p>
+          ${p.rawVideo ? bars(p) : ''}
+          <a class="link" href="#case-${esc(p.id)}">Read the breakdown</a>
         </div>
       </article>`
     )
     .join('');
 
-  /* ── Empty slots for styles that have no sample yet ── */
-  const filled = new Set(D.projects.map((p) => p.style));
-  const missing = (D.styles || []).filter((s) => !filled.has(s.name));
-  if (missing.length) {
-    $('slot-grid').innerHTML = missing
-      .map(
-        (s) => `
-        <div class="slot-card">
-          <span class="slot-icon" aria-hidden="true">${ICON.play}</span>
-          <strong>${esc(s.name)}</strong>
-          <span class="slot-hint">${esc(s.hint)}</span>
-          <span class="ph">[EDIT: add video]</span>
-        </div>`
-      )
-      .join('');
-  } else {
-    $('slots-wrap').hidden = true;
-  }
-
   /* Hover = muted preview on desktop. On touch screens a tap opens the before/after player. */
   if (canHover) {
-    document.querySelectorAll('.proj-card').forEach((card) => {
+    document.querySelectorAll('.proj-card, .ep-reel').forEach((card) => {
       const p = D.projects.find((x) => x.id === card.dataset.id);
       let vid = null;
       let timer = null;
@@ -193,6 +203,7 @@
       }
     };
 
+    [vr, vf].forEach((v) => v.addEventListener('click', () => (state.playing ? state.pause() : state.play())));
     playBtn.addEventListener('click', () => (state.playing ? state.pause() : state.play()));
     host.querySelector('.js-reset').addEventListener('click', () => { vr.currentTime = 0; vf.currentTime = 0; state.play(); });
     host.querySelectorAll('[data-audio]').forEach((btn) =>
@@ -275,26 +286,31 @@
 
   /* ── Showreel ── */
   const srVid = $('sr-vid');
+  const srRaw = $('sr-raw');
   const srFrame = $('sr-frame');
   const srSound = $('sr-sound');
   let srUserPaused = false;
 
   const setSoundBtn = () => {
     srSound.innerHTML = srVid.muted
-      ? `${ICON.muted}<span>Turn sound on</span>`
-      : `${ICON.loud}<span>Turn sound off</span>`;
+      ? `${ICON.muted}<span>Sound on</span>`
+      : `${ICON.loud}<span>Sound off</span>`;
   };
   function muteShowreel() {
     if (srVid && !srVid.muted) { srVid.muted = true; setSoundBtn(); }
   }
   if (srVid) {
+    /* The raw clip simply follows the finished reel. */
+    srVid.addEventListener('play', () => srRaw.play().catch(() => {}));
+    srVid.addEventListener('pause', () => srRaw.pause());
     new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (srUserPaused) return;
-        if (entry.isIntersecting && !document.body.classList.contains('case-open') && !dlg.open) srVid.play().catch(() => {});
+        if (entry.isIntersecting && !reduceMotion && !document.body.classList.contains('case-open') && !dlg.open) srVid.play().catch(() => {});
         else srVid.pause();
       });
     }, { threshold: 0.3 }).observe(srVid);
+    if (reduceMotion) { srUserPaused = true; srFrame.classList.add('is-paused'); }
     srVid.addEventListener('click', () => {
       if (srVid.paused) { srUserPaused = false; srFrame.classList.remove('is-paused'); srVid.play().catch(() => {}); }
       else { srUserPaused = true; srVid.pause(); srFrame.classList.add('is-paused'); }
@@ -321,16 +337,17 @@
     if (!p) return;
     activeDlgId = p.id;
     dlgPair.load(p);
-    $('dlg-meta').textContent = `${p.id} · ${p.category} · ${p.projectType}`;
+    $('dlg-meta').textContent = [p.sourceStart && `From ${p.sourceStart} in the episode`, p.styleLabel].filter(Boolean).join(' · ');
     $('dlg-title').textContent = p.title;
     $('dlg-case').href = `#case-${p.id}`;
     if (!dlg.open) { if (srVid) srVid.pause(); dlg.showModal(); }
+    dlgPair.play();
   }
   function stepDialog(dir) {
     const idx = D.projects.findIndex((x) => x.id === activeDlgId);
     openDialog(D.projects[(idx + dir + D.projects.length) % D.projects.length].id);
   }
-  $('work-grid').addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openDialog(b.dataset.open); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-open]'); if (b) openDialog(b.dataset.open); });
   $('dlg-close').addEventListener('click', () => dlg.close());
   $('dlg-prev').addEventListener('click', () => stepDialog(-1));
   $('dlg-next').addEventListener('click', () => stepDialog(1));
@@ -365,11 +382,10 @@
     const kpis = [];
     if (p.rawVideo) kpis.push([`${raw} s → ${fin} s`, 'Raw clip → final reel']);
     else kpis.push([`${fin} s`, 'Final reel']);
-    if (p.rawVideo) kpis.push(pct >= 5 ? [`−${pct}%`, 'Shorter than the raw clip'] : ['About the same length', 'Design-led edit, not a trim']);
+    if (p.rawVideo) kpis.push(pct >= 5 ? [`−${pct}%`, 'Shorter than the raw clip'] : ['Same length', 'Design-led edit, not a trim']);
     if (p.loudness) kpis.push([p.loudness, 'Measured loudness']);
-    if (p.truePeak) kpis.push([p.truePeak, 'Measured true peak']);
     const mix = p.layoutMix
-      ? `<div class="mix-box"><div class="mix-head"><strong>Time spent in each layout</strong><span>Share of the final reel</span></div><div class="mix-bar">${p.layoutMix.map((v) => `<i style="flex:${v}"></i>`).join('')}</div><div class="mix-leg"><span><u style="background:var(--ink)"></u>Layout 1 · ${p.layoutMix[0]}%</span><span><u style="background:var(--accent)"></u>Layout 2 · ${p.layoutMix[1]}%</span><span><u style="background:#5A7A83"></u>Layout 3 · ${p.layoutMix[2]}%</span></div></div>`
+      ? `<div class="mix-box"><div class="mix-head"><strong>Time spent in each layout</strong><span>Share of the final reel</span></div><div class="mix-bar">${p.layoutMix.map((v) => `<i style="flex:${v}"></i>`).join('')}</div><div class="mix-leg"><span><u style="background:var(--ink)"></u>Graphics + speaker · ${p.layoutMix[0]}%</span><span><u style="background:var(--hot)"></u>Full-screen speaker · ${p.layoutMix[1]}%</span><span><u style="background:var(--hi)"></u>Full-screen type · ${p.layoutMix[2]}%</span></div></div>`
       : '';
     return `<div class="case-kpis">${kpis.map(([v, l], i) => `<div class="kpi-card" style="animation-delay:${i * 70}ms"><strong class="tnum">${esc(v)}</strong><span>${esc(l)}</span></div>`).join('')}</div>${mix}`;
   }
@@ -383,9 +399,9 @@
       sec('Overview', `<p><strong>${esc(p.projectType)}.</strong> ${esc(p.summary)}</p>`),
       sec('Goal', `<p>${esc(p.objective)}</p>`),
       sec('Source footage', `<p>${source}</p>`),
-      sec('My contribution', li(p.contribution)),
-      sec('Editing breakdown', li(p.breakdown)),
-      sec('Tools', `<div class="case-tools">${p.tools.map((t) => `<span${/^\[EDIT/.test(t) ? ' class="ph"' : ''}>${esc(t)}</span>`).join('')}</div>`)
+      p.contribution.length ? sec('What I did', li(p.contribution)) : '',
+      sec('Edit breakdown', li(p.breakdown)),
+      p.tools.length ? sec('Tools', `<div class="case-tools">${p.tools.map((t) => `<span>${esc(t)}</span>`).join('')}</div>`) : ''
     ].join('');
   }
   function handleRoute(isFirst = false) {
@@ -401,7 +417,7 @@
       players.forEach((pl) => { if (pl.playing) pl.pause(); });
       if (srVid) srVid.pause();
       document.body.classList.add('case-open');
-      $('case-kicker').textContent = `Case study · ${p.id} · ${p.category} · ${p.projectType}`;
+      $('case-kicker').textContent = `${p.projectType} · ${p.styleLabel}`;
       $('case-title').textContent = p.title;
       $('case-hook').textContent = p.hook;
       $('case-share-ok').textContent = '';
@@ -461,16 +477,10 @@
   const nav = $('site-nav');
   const navLinks = [...document.querySelectorAll('.nav-links a')];
   const spyTargets = navLinks.map((a) => document.querySelector(a.getAttribute('href'))).filter(Boolean);
-  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function updateScrollUI() {
     const maxScroll = document.documentElement.scrollHeight - innerHeight;
     nav.style.setProperty('--sp', maxScroll > 0 ? String(Math.min(1, scrollY / maxScroll)) : '0');
-    const abImg = document.querySelector('#about .portrait img');
-    if (abImg && !reduceMotion && !document.body.classList.contains('case-open')) {
-      const r = abImg.parentNode.getBoundingClientRect();
-      abImg.style.setProperty('--py', `${Math.max(-16, Math.min(16, (innerHeight / 2 - (r.top + r.height / 2)) * 0.045)).toFixed(1)}px`);
-    }
     if (document.body.classList.contains('case-open')) { navLinks.forEach((a) => a.removeAttribute('aria-current')); return; }
     let current = '';
     const y = scrollY + 130;
@@ -482,16 +492,26 @@
   }
   addEventListener('scroll', updateScrollUI, { passive: true });
 
-  /* ── Scroll reveal ── */
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
-    });
-  }, { rootMargin: '0px 0px -6% 0px' });
-  document.querySelectorAll('.rv').forEach((el) => {
-    if (reduceMotion || el.getBoundingClientRect().top < innerHeight) el.classList.add('in');
-    else io.observe(el);
-  });
+  /* ── Price estimate ── */
+  const PK = {
+    normal: { name: 'Normal Reel', price: 700, min: 1 },
+    motion: { name: 'Motion Graphics Reel', price: 800, min: 1 },
+    podcast: { name: 'Podcast Pack', price: 500, min: 8 }
+  };
+  const inr = (n) => `₹${n.toLocaleString('en-IN')}`;
+  const estN = $('est-n');
+  function estimate() {
+    const k = PK[document.querySelector('[name="est-p"]:checked').value];
+    estN.min = k.min;
+    const n = Math.max(k.min, Number(estN.value));
+    estN.value = n;
+    $('est-count').textContent = `${n} ${n === 1 ? 'reel' : 'reels'}`;
+    $('est-total').textContent = inr(n * k.price);
+    $('est-math').textContent = `${n} × ${inr(k.price)}${k.min > 1 ? `, minimum ${k.min} reels from one episode` : ', up to 60 s each'}`;
+    $('est-go').href = `https://wa.me/${D.owner.whatsappNumber}?text=${encodeURIComponent(`Hi Abhay, I'd like ${n} × ${k.name} (${inr(n * k.price)}). Here's my footage link and a style reference:`)}`;
+  }
+  $('est').addEventListener('input', estimate);
+  estimate();
 
   addEventListener('hashchange', () => handleRoute(false));
   handleRoute(true);
@@ -511,19 +531,19 @@
     const email = $('f-email').value.trim();
     const desc = $('f-desc').value.trim();
     if (!name) { $('f-name').setAttribute('aria-invalid', 'true'); $('f-name').focus(); return { ok: false, msg: 'Please enter your name.' }; }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('f-email').setAttribute('aria-invalid', 'true'); $('f-email').focus(); return { ok: false, msg: 'Please enter a valid email address.' }; }
-    if (desc.length < 15) { $('f-desc').setAttribute('aria-invalid', 'true'); $('f-desc').focus(); return { ok: false, msg: 'Please add a short brief (15+ characters).' }; }
+    if ((via === 'mail' || email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $('f-email').setAttribute('aria-invalid', 'true'); $('f-email').focus(); return { ok: false, msg: 'Please enter a valid email address.' }; }
+    if (desc.length < 5) { $('f-desc').setAttribute('aria-invalid', 'true'); $('f-desc').focus(); return { ok: false, msg: 'Please add a line about your project.' }; }
     return { ok: true };
   }
   function compose() {
     return [
       `Hi Abhay, I'm ${$('f-name').value.trim()}.`,
-      `Email: ${$('f-email').value.trim()}`,
+      $('f-email').value.trim() && `Email: ${$('f-email').value.trim()}`,
       `Project: ${$('f-type').value}`,
       `Package: ${$('f-budget').value}`,
       '',
       $('f-desc').value.trim()
-    ].join('\n');
+    ].filter((x, i) => i !== 1 || x).join('\n');
   }
   form.addEventListener('submit', (e) => {
     e.preventDefault(); fOk.textContent = '';
@@ -533,11 +553,12 @@
     const m = compose();
     const url = via === 'wa'
       ? `https://wa.me/${D.owner.whatsappNumber}?text=${encodeURIComponent(m)}`
-      : `mailto:${D.owner.email}?subject=${encodeURIComponent(`Editing inquiry — ${$('f-name').value.trim()}`)}&body=${encodeURIComponent(m)}`;
+      : `mailto:${D.owner.email}?subject=${encodeURIComponent(`Editing inquiry: ${$('f-name').value.trim()}`)}&body=${encodeURIComponent(m)}`;
     const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
     fOk.textContent = via === 'wa' ? 'WhatsApp opened with your brief ready to send.' : `Email draft opened for ${D.owner.email}.`;
   });
   $('f-copy').addEventListener('click', async () => {
+    via = 'copy';
     fOk.textContent = '';
     const v = validate();
     if (!v.ok) { fErr.textContent = v.spam ? '' : v.msg; return; }
